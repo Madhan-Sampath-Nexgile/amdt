@@ -1,0 +1,283 @@
+<!-- Execution Monitor Screen - Enhanced Technical View -->
+<div class="execution-container">
+  <!-- Header -->
+  <div class="execution-header">
+    <div class="header-content">
+      <div class="header-icon" [class.rotating]="getTotalProgress() < 100">
+        <span class="material-icons">{{ getTotalProgress() >= 100 ? 'check_circle' : 'sync' }}</span>
+      </div>
+      <div class="header-text">
+        <h1>{{ getTotalProgress() >= 100 ? 'Recovery Complete' : 'Recovery Execution In Progress' }}</h1>
+        <p>Automated recovery with real-time monitoring and checkpointing</p>
+      </div>
+    </div>
+    <!-- Real-time Metrics Bar -->
+    <div class="header-metrics">
+      <div class="metric-item">
+        <span class="metric-icon"><span class="material-icons">memory</span></span>
+        <div class="metric-content">
+          <span class="metric-value">{{ systemMetrics.cpuUsage }}%</span>
+          <span class="metric-label">CPU</span>
+        </div>
+        <div class="metric-bar">
+          <div class="metric-fill" [style.width.%]="systemMetrics.cpuUsage" [ngClass]="getMetricClass(systemMetrics.cpuUsage)"></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <span class="metric-icon"><span class="material-icons">storage</span></span>
+        <div class="metric-content">
+          <span class="metric-value">{{ systemMetrics.memoryUsage }}%</span>
+          <span class="metric-label">Memory</span>
+        </div>
+        <div class="metric-bar">
+          <div class="metric-fill" [style.width.%]="systemMetrics.memoryUsage" [ngClass]="getMetricClass(systemMetrics.memoryUsage)"></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <span class="metric-icon"><span class="material-icons">timer</span></span>
+        <div class="metric-content">
+          <span class="metric-value">{{ systemMetrics.latency }}ms</span>
+          <span class="metric-label">Latency</span>
+        </div>
+      </div>
+      <div class="metric-item">
+        <span class="metric-icon"><span class="material-icons">swap_vert</span></span>
+        <div class="metric-content">
+          <span class="metric-value">{{ systemMetrics.networkIO }}</span>
+          <span class="metric-label">I/O</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-progress">
+      <div class="progress-circle">
+        <svg viewBox="0 0 36 36">
+          <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          <path class="circle-progress" [style.stroke-dasharray]="getTotalProgress() + ', 100'" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        </svg>
+        <span class="progress-text">{{ getTotalProgress() | number:'1.0-0' }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Agents Bar -->
+  <div class="active-agents-bar">
+    <div class="agents-label">
+      <span class="material-icons">smart_toy</span>
+      <span>Active Agents:</span>
+    </div>
+    <div class="agent-chips">
+      <div *ngFor="let agent of activeAgents" class="agent-chip" [ngClass]="agent.state.toLowerCase()">
+        <span class="material-icons">{{ agent.icon }}</span>
+        <span class="agent-name">{{ agent.name }}</span>
+        <span class="agent-action">{{ agent.action }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="execution-grid" *ngIf="recoveryPlan">
+    <!-- Steps Panel -->
+    <div class="steps-panel">
+      <div class="panel-header">
+        <span class="material-icons">playlist_play</span>
+        <h2>Recovery Steps</h2>
+        <span class="step-count">{{ getCompletedStepsCount() }}/{{ recoveryPlan.steps.length }}</span>
+      </div>
+
+      <div class="steps-list">
+        <div *ngFor="let step of recoveryPlan.steps; let i = index; trackBy: trackStepById"
+             class="step-card" [ngClass]="getStepStatusClass(step.status)">
+          <div class="step-number">{{ i + 1 }}</div>
+          <div class="step-icon">
+            <span class="material-icons" [class.rotating]="step.status === 'IN_PROGRESS'">{{ getStepStatusIcon(step.status) }}</span>
+          </div>
+          <div class="step-content">
+            <div class="step-header">
+              <h4>{{ step.name }}</h4>
+              <span class="step-status-badge">{{ step.status }}</span>
+            </div>
+            <p class="step-description">{{ step.description }}</p>
+            <div class="step-meta">
+              <span class="meta-item">
+                <span class="material-icons">memory</span>
+                {{ step.targetDevice }}
+              </span>
+              <span class="meta-item rollback" *ngIf="step.canRollback">
+                <span class="material-icons">undo</span>
+                Rollback Available
+              </span>
+            </div>
+            <div class="step-progress-bar" *ngIf="step.status === 'IN_PROGRESS'">
+              <div class="progress-fill" [style.width.%]="step.progress"></div>
+            </div>
+
+            <!-- Technical Execution Details (Expanded when active) -->
+            <div class="step-technical" *ngIf="step.status === 'IN_PROGRESS' || step.status === 'COMPLETED'">
+              <div class="tech-row">
+                <div class="tech-item">
+                  <span class="tech-label">Command</span>
+                  <code class="tech-code">{{ step.action }}</code>
+                </div>
+              </div>
+              <div class="tech-row" *ngIf="step.result">
+                <div class="tech-item">
+                  <span class="tech-label">Duration</span>
+                  <span class="tech-value">{{ getStepDuration(step) }}</span>
+                </div>
+                <div class="tech-item">
+                  <span class="tech-label">Status Code</span>
+                  <span class="tech-value" [ngClass]="step.result.success ? 'success' : 'error'">
+                    {{ step.result.success ? '0 (Success)' : '1 (Error)' }}
+                  </span>
+                </div>
+              </div>
+              <div class="tech-output" *ngIf="step.result">
+                <span class="output-label">Output:</span>
+                <code class="output-code">{{ step.result.message }}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <!-- System Topology Status -->
+      <div class="topology-card">
+        <div class="panel-header">
+          <span class="material-icons">hub</span>
+          <h2>System Topology</h2>
+          <span class="topology-status online">
+            <span class="status-dot"></span>
+            Online
+          </span>
+        </div>
+        <div class="topology-content">
+          <div class="topology-node" *ngFor="let node of topologyNodes" [ngClass]="node.status">
+            <span class="node-icon material-icons">{{ node.icon }}</span>
+            <div class="node-info">
+              <span class="node-name">{{ node.name }}</span>
+              <span class="node-status">{{ node.status }}</span>
+            </div>
+            <div class="node-health">
+              <div class="health-bar">
+                <div class="health-fill" [style.width.%]="node.health"></div>
+              </div>
+              <span class="health-value">{{ node.health }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced Checkpoints -->
+      <div class="checkpoints-card">
+        <div class="panel-header">
+          <span class="material-icons">flag</span>
+          <h2>Validation Checkpoints</h2>
+          <span class="checkpoint-count">{{ getPassedCheckpointsCount() }}/{{ recoveryPlan.checkpoints.length }}</span>
+        </div>
+        <div class="checkpoints-list">
+          <div *ngFor="let cp of recoveryPlan.checkpoints; trackBy: trackCheckpointById"
+               class="checkpoint-item" [ngClass]="getCheckpointStatusClass(cp.status)">
+            <div class="checkpoint-icon">
+              <span class="material-icons">{{ cp.status === 'REACHED' || cp.status === 'APPROVED' ? 'check_circle' : 'radio_button_unchecked' }}</span>
+            </div>
+            <div class="checkpoint-content">
+              <h4>{{ cp.name }}</h4>
+              <span class="checkpoint-type">{{ cp.type === 'AUTOMATIC' ? 'Automatic' : 'Manual Approval' }}</span>
+              <!-- Validation Details -->
+              <div class="validation-list" *ngIf="cp.validations.length > 0">
+                <div *ngFor="let v of cp.validations" class="validation-item" [ngClass]="v.status.toLowerCase()">
+                  <span class="material-icons">{{ v.status === 'PASSED' ? 'check' : v.status === 'FAILED' ? 'close' : 'pending' }}</span>
+                  <span class="validation-name">{{ v.name }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rollback Plan with Details -->
+      <div class="rollback-card">
+        <div class="panel-header">
+          <span class="material-icons">security</span>
+          <h2>Rollback Safety Net</h2>
+        </div>
+        <div class="rollback-content">
+          <div class="rollback-status">
+            <span class="material-icons">verified_user</span>
+            <span>Rollback Plan Ready</span>
+          </div>
+          <div class="rollback-stats">
+            <div class="rollback-stat">
+              <span class="stat-value">{{ recoveryPlan.rollbackPlan.estimatedDuration }} min</span>
+              <span class="stat-label">Est. Rollback Time</span>
+            </div>
+            <div class="rollback-stat">
+              <span class="stat-value">{{ recoveryPlan.rollbackPlan.steps.length }}</span>
+              <span class="stat-label">Rollback Steps</span>
+            </div>
+          </div>
+          <div class="rollback-triggers">
+            <h4>Auto-Trigger Conditions:</h4>
+            <ul class="rollback-conditions">
+              <li *ngFor="let condition of recoveryPlan.rollbackPlan.triggerConditions">
+                <span class="material-icons">error_outline</span>
+                {{ condition }}
+              </li>
+            </ul>
+          </div>
+          <div class="data-preservation">
+            <h4>Data Preservation:</h4>
+            <div class="preservation-items">
+              <span *ngFor="let item of recoveryPlan.rollbackPlan.dataPreservation" class="preservation-tag">
+                <span class="material-icons">save</span>
+                {{ item }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminal-Style Live Log -->
+      <div class="log-card terminal">
+        <div class="panel-header terminal-header">
+          <div class="terminal-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <h2>Execution Console</h2>
+          <span class="terminal-badge">LIVE</span>
+        </div>
+        <div class="log-list terminal-output">
+          <div *ngFor="let event of timeline; trackBy: trackEventById" class="log-item" [ngClass]="event.severity.toLowerCase()">
+            <span class="log-prompt">$</span>
+            <span class="log-time">[{{ formatTime(event.timestamp) }}]</span>
+            <span class="log-level" [ngClass]="event.severity.toLowerCase()">{{ event.severity }}</span>
+            <span class="log-message">{{ event.description }}</span>
+          </div>
+          <div class="cursor-line" *ngIf="getTotalProgress() < 100">
+            <span class="log-prompt">$</span>
+            <span class="cursor">_</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Tracking -->
+      <div class="compliance-tracking">
+        <div class="panel-header">
+          <span class="material-icons">policy</span>
+          <h2>Compliance Tracking</h2>
+        </div>
+        <div class="compliance-items">
+          <div class="compliance-item" *ngFor="let comp of complianceTracking">
+            <span class="material-icons" [ngClass]="comp.status">{{ comp.status === 'verified' ? 'verified' : 'pending' }}</span>
+            <span class="compliance-name">{{ comp.name }}</span>
+            <span class="compliance-status-badge" [ngClass]="comp.status">{{ comp.status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

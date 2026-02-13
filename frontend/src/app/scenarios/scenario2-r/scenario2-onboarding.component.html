@@ -1,0 +1,360 @@
+<div class="onboarding-container" appScenarioToggle>
+  <!-- Page Header -->
+  <div class="page-header">
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="hero-header">
+          <div class="hero-icon">
+            <span class="material-icons">assignment_turned_in</span>
+          </div>
+          <h1 class="hero-title">AI-Powered Compliance Documentation Generator</h1>
+        </div>
+        <p class="hero-subtitle">
+          Transform 60+ hours of manual documentation into 2-3 hours of AI-assisted review
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- KPI Cards Grid -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-green">
+      <div class="kpi-header">
+        <div class="kpi-icon">
+          <span class="material-icons">speed</span>
+        </div>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Time Savings</div>
+        <div class="kpi-value">{{ valueMetrics.timeSavings }}</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-header">
+        <div class="kpi-icon">
+          <span class="material-icons">savings</span>
+        </div>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Cost Savings per Change</div>
+        <div class="kpi-value">{{ valueMetrics.costSavings }}</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-header">
+        <div class="kpi-icon">
+          <span class="material-icons">verified</span>
+        </div>
+      </div>
+      <div class="kpi-content">
+        <div class="kpi-label">Quality Score</div>
+        <div class="kpi-value">{{ valueMetrics.qualityImprovement }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problem & Solution Section -->
+  <section class="content-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">lightbulb</span>
+      <h2>The Challenge</h2>
+    </div>
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <span class="material-icons challenge-icon">schedule</span>
+        <h3>Time-Consuming Process</h3>
+        <p>Engineers spend 60-80 hours creating validation protocols, test plans, and compliance reports for every system change.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="material-icons challenge-icon">school</span>
+        <h3>Specialized Knowledge Required</h3>
+        <p>Writing FDA 21 CFR Part 11, GxP, or ISO-compliant documentation requires regulatory expertise most engineers lack.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="material-icons challenge-icon">warning</span>
+        <h3>Compliance Risks</h3>
+        <p>Manual documentation varies by author, leading to inconsistencies and potential audit findings.</p>
+      </div>
+      <div class="challenge-card">
+        <span class="material-icons challenge-icon">trending_down</span>
+        <h3>Innovation Delays</h3>
+        <p>Documentation burden causes 3-6 month delays for implementing critical production improvements.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Solution Overview -->
+  <section class="content-section solution-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">smart_toy</span>
+      <h2>AI-Powered Solution</h2>
+    </div>
+    <div class="solution-content">
+      <p class="solution-intro">
+        The AI-Powered Compliance Documentation Generator deploys seven specialized AI agents that automatically create
+        regulatory-ready documentation from production changes. The system transforms manual documentation marathons into
+        streamlined AI-assisted reviews.
+      </p>
+      <div class="solution-highlights">
+        <div class="highlight-item">
+          <span class="material-icons">speed</span>
+          <div>
+            <strong>From 60-80 hours → 2-3 hours</strong>
+            <p>96% reduction in documentation time</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <span class="material-icons">assured_workload</span>
+          <div>
+            <strong>100% Regulatory Completeness</strong>
+            <p>All required elements automatically included</p>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <span class="material-icons">workspace_premium</span>
+          <div>
+            <strong>{{ valueMetrics.approvalRate }} First-Pass Approval</strong>
+            <p>Higher quality and consistency vs. 30% manual</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Agents Section -->
+  <section class="content-section agents-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">groups</span>
+      <h2>Meet the AI Agent Team</h2>
+    </div>
+    <p class="section-intro">
+      Seven specialized AI agents work collaboratively to generate comprehensive compliance documentation.
+      Each agent brings domain expertise and works in parallel to maximize efficiency.
+    </p>
+    <div class="agents-grid">
+      <div class="agent-card" *ngFor="let agent of agents">
+        <div class="agent-header" [style.border-left-color]="agent.color">
+          <span class="material-icons agent-icon" [style.color]="agent.color">{{ agent.icon }}</span>
+          <h3>{{ agent.name }}</h3>
+        </div>
+        <p class="agent-purpose">{{ agent.purpose }}</p>
+        <div class="agent-actions">
+          <h4>Key Actions:</h4>
+          <ul>
+            <li *ngFor="let action of agent.keyActions">{{ action }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section class="content-section workflow-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">account_tree</span>
+      <h2>DAG Orchestration Workflow</h2>
+    </div>
+    <p class="section-intro">
+      The system uses a Directed Acyclic Graph (DAG) to orchestrate parallel and sequential tasks.
+      The Documentation Orchestrator manages dependencies, ensuring optimal execution order while maximizing parallelization.
+    </p>
+    <div class="workflow-timeline">
+      <div class="workflow-phase" *ngFor="let phase of workflowPhases; let i = index">
+        <div class="phase-number">{{ i + 1 }}</div>
+        <div class="phase-content">
+          <div class="phase-header">
+            <span class="material-icons phase-icon">{{ phase.icon }}</span>
+            <h3>{{ phase.phase }}</h3>
+            <span class="phase-duration">{{ phase.duration }}</span>
+          </div>
+          <p class="phase-description">{{ phase.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RAG Technology Section -->
+  <section class="content-section rag-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">storage</span>
+      <h2>Retrieval-Augmented Generation (RAG)</h2>
+    </div>
+    <div class="rag-content">
+      <div class="rag-explanation">
+        <p>
+          The Regulatory Intelligence Agent uses RAG technology to access a comprehensive knowledge base containing:
+        </p>
+        <ul class="rag-list">
+          <li>
+            <span class="material-icons">book</span>
+            <div>
+              <strong>Regulatory Documents</strong>
+              <p>FDA 21 CFR Part 11, EU GMP Annex 11, ISO 13485, HACCP standards, and industry-specific regulations</p>
+            </div>
+          </li>
+          <li>
+            <span class="material-icons">history_edu</span>
+            <div>
+              <strong>Historical Documentation</strong>
+              <p>Previously approved documentation templates, validation protocols, and successful audit examples</p>
+            </div>
+          </li>
+          <li>
+            <span class="material-icons">policy</span>
+            <div>
+              <strong>Compliance Requirements</strong>
+              <p>Required documentation elements, signature requirements, and regulatory checklists</p>
+            </div>
+          </li>
+          <li>
+            <span class="material-icons">trending_up</span>
+            <div>
+              <strong>Best Practices</strong>
+              <p>Industry standards, audit-proven approaches, and regulatory guidance documents</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="rag-process">
+        <h3>How RAG Works in This System:</h3>
+        <div class="rag-steps">
+          <div class="rag-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <strong>Query Formation</strong>
+              <p>Agent identifies specific regulatory requirement or documentation need</p>
+            </div>
+          </div>
+          <div class="rag-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <strong>Knowledge Retrieval</strong>
+              <p>Vector search retrieves relevant regulatory sections and examples from knowledge base</p>
+            </div>
+          </div>
+          <div class="rag-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <strong>Context Integration</strong>
+              <p>Retrieved information combined with change context and device details</p>
+            </div>
+          </div>
+          <div class="rag-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <strong>Document Generation</strong>
+              <p>AI generates compliant documentation using regulatory knowledge and change specifics</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Integration Section -->
+  <section class="content-section api-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">api</span>
+      <h2>API Architecture & Integration</h2>
+    </div>
+    <div class="api-grid">
+      <div class="api-card">
+        <span class="material-icons api-icon">cloud</span>
+        <h3>LLM APIs</h3>
+        <p><strong>Provider:</strong> GPT-4 Turbo via OpenAI API</p>
+        <p><strong>Usage:</strong> All seven AI agents use GPT-4 Turbo for natural language understanding and generation</p>
+        <p><strong>Configuration:</strong> Custom system prompts, temperature settings, and response formatting per agent role</p>
+      </div>
+      <div class="api-card">
+        <span class="material-icons api-icon">webhook</span>
+        <h3>Real-Time Updates</h3>
+        <p><strong>Technology:</strong> WebSocket connections</p>
+        <p><strong>Events:</strong> CHANGE_DETECTED, AGENT_ANALYSIS_UPDATE, DOCUMENT_SECTION_GENERATED, COMPLIANCE_CHECK_RESULT, READY_FOR_REVIEW</p>
+        <p><strong>Purpose:</strong> Live progress updates to UI as agents work</p>
+      </div>
+      <div class="api-card">
+        <span class="material-icons api-icon">device_hub</span>
+        <h3>Version Control Integration</h3>
+        <p><strong>Source:</strong> Manufacturing execution system (MES) and device version control</p>
+        <p><strong>Data:</strong> Configuration diffs, parameter changes, installation records</p>
+        <p><strong>Trigger:</strong> Automatic documentation workflow initiation on change detection</p>
+      </div>
+      <div class="api-card">
+        <span class="material-icons api-icon">manage_search</span>
+        <h3>RAG Knowledge Base API</h3>
+        <p><strong>Technology:</strong> Vector database (Pinecone/Weaviate)</p>
+        <p><strong>Content:</strong> Regulatory documents, compliance requirements, historical examples</p>
+        <p><strong>Search:</strong> Semantic search for relevant regulatory context and documentation templates</p>
+      </div>
+      <div class="api-card">
+        <span class="material-icons api-icon">description</span>
+        <h3>Document Management API</h3>
+        <p><strong>System:</strong> Enterprise document management system (DMS)</p>
+        <p><strong>Operations:</strong> Document storage, version control, signature capture, audit trail logging</p>
+        <p><strong>Integration:</strong> Automated archival of finalized documentation packages</p>
+      </div>
+      <div class="api-card">
+        <span class="material-icons api-icon">psychology</span>
+        <h3>Orchestration API</h3>
+        <p><strong>Framework:</strong> Custom DAG orchestrator</p>
+        <p><strong>Function:</strong> Task scheduling, dependency management, parallel execution coordination</p>
+        <p><strong>Monitoring:</strong> Agent status tracking, progress aggregation, failure handling</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Value Proposition Section -->
+  <section class="content-section value-section">
+    <div class="section-header">
+      <span class="material-icons section-icon">trending_up</span>
+      <h2>Business Value & ROI</h2>
+    </div>
+    <div class="value-grid">
+      <div class="value-card primary">
+        <h3>Time Savings</h3>
+        <div class="value-stat">{{ valueMetrics.hourReduction }}</div>
+        <p>Documentation creation time reduced by 96%</p>
+      </div>
+      <div class="value-card primary">
+        <h3>Annual Savings</h3>
+        <div class="value-stat">{{ valueMetrics.annualSavings }}</div>
+        <p>For pharmaceutical facilities with 50-100 changes/year</p>
+      </div>
+      <div class="value-card">
+        <h3>Quality Improvement</h3>
+        <p>95% reduction in documentation inconsistencies</p>
+        <p>80% reduction in audit findings</p>
+      </div>
+      <div class="value-card">
+        <h3>Operational Impact</h3>
+        <p>70% faster time-to-market for process improvements</p>
+        <p>100% completeness of regulatory requirements</p>
+      </div>
+      <div class="value-card">
+        <h3>Risk Reduction</h3>
+        <p>Zero knowledge loss from staff turnover</p>
+        <p>Consistent regulatory compliance across all documentation</p>
+      </div>
+      <div class="value-card">
+        <h3>First-Year ROI</h3>
+        <div class="value-stat">620%</div>
+        <p>Return on investment for mid-sized facilities</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>Ready to Experience AI-Powered Documentation?</h2>
+      <p>See how seven AI agents work together to generate regulatory-ready compliance documentation in minutes, not weeks.</p>
+      <button class="cta-button" (click)="startAnalysis()">
+        <span class="material-icons">rocket_launch</span>
+        Start AI Analysis
+      </button>
+      <p class="cta-note">
+        You'll see real-time AI agent collaboration, document generation progress, and quality assurance checks
+      </p>
+    </div>
+  </section>
+</div>

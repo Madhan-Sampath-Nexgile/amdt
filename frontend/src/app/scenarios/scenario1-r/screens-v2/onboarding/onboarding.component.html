@@ -1,0 +1,240 @@
+<!-- Page Header -->
+<div class="page-header" appScenarioToggle>
+  <div class="flex items-center justify-between flex-wrap gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+        <span class="material-icons text-4xl text-emerald-600">emergency</span>
+        AI Crisis Recovery System
+      </h1>
+      <p class="text-gray-600 mt-1">AI-powered agentic workflow that transforms 2-3 hour manual crisis recovery into 5-15 minute automated orchestration</p>
+    </div>
+    <button class="cta-button" (click)="startAnalysis()">
+      <span class="material-icons">rocket_launch</span>
+      Start AI Analysis
+    </button>
+  </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-header">
+      <div class="kpi-icon">
+        <span class="material-icons">speed</span>
+      </div>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Time Reduction</div>
+      <div class="kpi-value">{{ businessImpact.timeReduction }}</div>
+      <div class="kpi-footer">
+        <div class="kpi-status status-success">
+          <span class="status-dot"></span>
+          Faster Recovery
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-green">
+    <div class="kpi-header">
+      <div class="kpi-icon">
+        <span class="material-icons">check_circle</span>
+      </div>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Success Rate</div>
+      <div class="kpi-value">{{ businessImpact.successRate }}</div>
+      <div class="kpi-footer">
+        <div class="kpi-status status-success">
+          <span class="status-dot"></span>
+          High Reliability
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-header">
+      <div class="kpi-icon">
+        <span class="material-icons">schedule</span>
+      </div>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Recovery Time</div>
+      <div class="kpi-value">5-15 min</div>
+      <div class="kpi-footer">
+        <div class="kpi-status status-success">
+          <span class="status-dot"></span>
+          vs 2-3 hours manual
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-header">
+      <div class="kpi-icon">
+        <span class="material-icons">savings</span>
+      </div>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Cost Savings</div>
+      <div class="kpi-value">$1.8-2.7M</div>
+      <div class="kpi-footer">
+        <div class="kpi-status status-success">
+          <span class="status-dot"></span>
+          Per Incident
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="content-wrapper">
+
+    <!-- Workflow Overview Section -->
+    <section class="content-section">
+      <div class="section-header">
+        <span class="material-icons section-icon">account_tree</span>
+        <h2>Crisis Recovery Workflow</h2>
+      </div>
+      <p class="section-intro">
+        The AI Crisis Recovery system follows a six-phase workflow, coordinating multiple specialist agents
+        to detect, analyze, and resolve production crises with minimal human intervention.
+      </p>
+
+      <div class="workflow-timeline">
+        <div class="phase-card" *ngFor="let phase of workflowPhases; let i = index">
+          <div class="phase-number">{{ i + 1 }}</div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <h3>{{ phase.phase }}</h3>
+              <span class="phase-duration">{{ phase.duration }}</span>
+            </div>
+            <p class="phase-description">{{ phase.description }}</p>
+            <ul class="phase-activities">
+              <li *ngFor="let activity of phase.activities">
+                <span class="material-icons">check_circle</span>
+                {{ activity }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Agents Section -->
+    <section class="content-section">
+      <div class="section-header">
+        <span class="material-icons section-icon">psychology</span>
+        <h2>AI Agent Team</h2>
+      </div>
+      <p class="section-intro">
+        Six specialized AI agents work in orchestrated harmony, each with specific responsibilities and capabilities.
+        They execute in parallel for maximum efficiency while maintaining proper coordination.
+      </p>
+
+      <div class="agents-grid">
+        <div class="agent-card" *ngFor="let agent of agents">
+          <div class="agent-header">
+            <span class="material-icons agent-icon">{{ agent.icon }}</span>
+            <div class="agent-info">
+              <h3>{{ agent.name }}</h3>
+              <span class="agent-model">{{ agent.model }}</span>
+            </div>
+          </div>
+          <p class="agent-description">{{ agent.description }}</p>
+          <div class="agent-tools">
+            <h4>Key Actions:</h4>
+            <ul>
+              <li *ngFor="let tool of agent.tools">
+                <span class="material-icons">arrow_right</span>
+                {{ tool }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RAG Section -->
+    <section class="content-section">
+      <div class="section-header">
+        <span class="material-icons section-icon">source</span>
+        <h2>{{ ragDetails.title }}</h2>
+      </div>
+      <p class="section-intro">{{ ragDetails.description }}</p>
+
+      <div class="rag-components">
+        <div class="rag-card" *ngFor="let component of ragDetails.components">
+          <div class="rag-card-header">
+            <span class="material-icons">auto_awesome</span>
+            <h3>{{ component.name }}</h3>
+          </div>
+          <p class="rag-description">{{ component.description }}</p>
+          <div class="rag-examples">
+            <h4>Examples:</h4>
+            <ul>
+              <li *ngFor="let example of component.examples">{{ example }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAG Orchestration Section -->
+    <section class="content-section">
+      <div class="section-header">
+        <span class="material-icons section-icon">schema</span>
+        <h2>{{ dagDetails.title }}</h2>
+      </div>
+      <p class="section-intro">{{ dagDetails.description }}</p>
+
+      <div class="dag-features">
+        <div class="dag-feature-card" *ngFor="let feature of dagDetails.features">
+          <div class="feature-header">
+            <span class="material-icons">hub</span>
+            <h3>{{ feature.name }}</h3>
+          </div>
+          <p class="feature-description">{{ feature.description }}</p>
+          <div class="feature-benefit">
+            <span class="material-icons">check_circle</span>
+            <strong>Benefit:</strong> {{ feature.benefit }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Integration Section -->
+    <section class="content-section">
+      <div class="section-header">
+        <span class="material-icons section-icon">api</span>
+        <h2>{{ apiDetails.title }}</h2>
+      </div>
+      <p class="section-intro">{{ apiDetails.description }}</p>
+
+      <div class="api-list">
+        <div class="api-card" *ngFor="let api of apiDetails.apis">
+          <div class="api-header">
+            <div class="api-title-section">
+              <h3>{{ api.name }}</h3>
+              <span class="api-method" [ngClass]="{'rest': api.method === 'REST', 'websocket': api.method === 'WebSocket'}">
+                {{ api.method }}
+              </span>
+            </div>
+          </div>
+          <p class="api-purpose">{{ api.purpose }}</p>
+          <div class="api-endpoints">
+            <h4>Key Endpoints:</h4>
+            <ul>
+              <li *ngFor="let endpoint of api.endpoints">
+                <code>{{ endpoint }}</code>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>

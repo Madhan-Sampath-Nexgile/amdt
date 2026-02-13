@@ -1,0 +1,465 @@
+<!-- AI Change Impact Analyzer - Onboarding -->
+<!-- Page Header - Green Theme -->
+<div class="page-header pb-6" appScenarioToggle>
+  <div class="flex items-center justify-between flex-wrap gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-2">
+        <span class="material-icons text-emerald-600">security</span>
+        AI Change Impact Analyzer
+      </h1>
+      <p class="text-gray-600 mt-1">Predictive Security & Change Impact Analysis using 8 specialized AI agents</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-200 transition-all duration-300 flex items-center gap-2 font-medium" (click)="startAnalysis()">
+        <span class="material-icons text-lg">rocket_launch</span>
+        Start AI Analysis
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="space-y-6">
+
+  <!-- Overview Stats - 3 columns -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-green">
+        <span class="material-icons">shield</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">85%</div>
+        <div class="stat-label">Failure Prevention Rate</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-blue">
+        <span class="material-icons">speed</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">8 min</div>
+        <div class="stat-label">Analysis Time</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-purple">
+        <span class="material-icons">analytics</span>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">95%</div>
+        <div class="stat-label">Prediction Accuracy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- What It Does Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">info</span>
+        <h2>What Does This System Do?</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="intro-text">
+        The AI Change Impact Analyzer transforms reactive "change and pray" into proactive
+        <strong>"predict, prevent, and validate"</strong> by deploying AI agents that analyze
+        proposed system changes before they touch production.
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-blue">
+            <span class="material-icons">account_tree</span>
+          </div>
+          <div class="feature-content">
+            <h3>Dependency Mapping</h3>
+            <p>Automatically discovers all upstream and downstream system dependencies to calculate the complete blast radius</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-red">
+            <span class="material-icons">security</span>
+          </div>
+          <div class="feature-content">
+            <h3>Security Scanning</h3>
+            <p>Identifies potential security vulnerabilities by cross-referencing changes against CVE databases</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-purple">
+            <span class="material-icons">verified_user</span>
+          </div>
+          <div class="feature-content">
+            <h3>Compliance Validation</h3>
+            <p>Checks if changes violate regulatory requirements or invalidate existing GxP validations</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-green">
+            <span class="material-icons">speed</span>
+          </div>
+          <div class="feature-content">
+            <h3>Virtual Simulation</h3>
+            <p>Runs proposed changes in virtual environments to predict behavior before deployment</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-orange">
+            <span class="material-icons">analytics</span>
+          </div>
+          <div class="feature-content">
+            <h3>Risk Quantification</h3>
+            <p>Calculates multi-dimensional risk scores across safety, security, quality, and compliance</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon feature-icon-blue">
+            <span class="material-icons">science</span>
+          </div>
+          <div class="feature-content">
+            <h3>Test Generation</h3>
+            <p>Automatically creates comprehensive test plans with specific validation criteria</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Agents Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">groups</span>
+        <h2>8 Specialized AI Agents</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="section-subtitle">Each agent is a specialized AI model focused on a specific aspect of change impact analysis. They work in parallel to provide comprehensive predictions in minutes.</p>
+
+      <div class="agents-grid">
+        @for (agent of agents; track agent.id) {
+          <div class="agent-item">
+            <div class="agent-icon" [style.background]="'linear-gradient(135deg, ' + agent.color + ' 0%, ' + agent.color + 'dd 100%)'">
+              <span class="material-icons">{{ agent.icon }}</span>
+            </div>
+            <div class="agent-content">
+              <h3>{{ agent.name }}</h3>
+              <p class="agent-purpose">{{ agent.purpose }}</p>
+              <div class="agent-capabilities">
+                <div class="capability-label">Key Capabilities:</div>
+                <ul>
+                  @for (capability of agent.capabilities; track capability) {
+                    <li>{{ capability }}</li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">device_hub</span>
+        <h2>How the Orchestration Works (DAG Workflow)</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="section-subtitle">The system uses a Directed Acyclic Graph (DAG) approach where the Impact Orchestrator coordinates multiple agents in a specific sequence, with some running in parallel for optimal efficiency.</p>
+
+      <div class="workflow-list">
+        @for (phase of workflowPhases; track phase.id; let i = $index) {
+          <div class="workflow-item">
+            <div class="workflow-number">{{ i + 1 }}</div>
+            <div class="workflow-icon">
+              <span class="material-icons">{{ phase.icon }}</span>
+            </div>
+            <div class="workflow-content">
+              <div class="workflow-header">
+                <h3>{{ phase.title }}</h3>
+                <span class="workflow-duration">{{ phase.duration }}</span>
+              </div>
+              <p>{{ phase.description }}</p>
+              @if (phase.agents.length > 0) {
+                <div class="workflow-agents">
+                  <span class="material-icons">smart_toy</span>
+                  <span>Agents: {{ phase.agents.join(', ') }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-icon">
+          <span class="material-icons">timeline</span>
+        </div>
+        <div class="info-box-content">
+          <h3>Parallel Execution Advantage</h3>
+          <p>The DAG orchestrator enables multiple agents to run simultaneously during the analysis phase. For example, while Atlas maps dependencies, Sentinel scans for security vulnerabilities, and Auditor checks compliance—all at the same time. This parallel execution reduces total analysis time from hours to minutes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAG Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">storage</span>
+        <h2>How RAG (Retrieval Augmented Generation) Works</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="section-subtitle">RAG enhances AI predictions by retrieving relevant historical data and domain knowledge before generating recommendations, ensuring predictions are grounded in actual facility data.</p>
+
+      <div class="rag-steps">
+        <div class="rag-step">
+          <div class="rag-step-number">1</div>
+          <div class="rag-step-content">
+            <div class="rag-step-header">
+              <div class="rag-step-icon">
+                <span class="material-icons">search</span>
+              </div>
+              <h3>Retrieval</h3>
+            </div>
+            <p>AI queries multiple knowledge sources including device relationship graphs, CVE databases, historical change records, and compliance documentation</p>
+          </div>
+        </div>
+        <div class="rag-step">
+          <div class="rag-step-number">2</div>
+          <div class="rag-step-content">
+            <div class="rag-step-header">
+              <div class="rag-step-icon">
+                <span class="material-icons">psychology</span>
+              </div>
+              <h3>Augmentation</h3>
+            </div>
+            <p>Retrieved context is combined with the proposed change details to create a comprehensive analysis prompt for the AI models</p>
+          </div>
+        </div>
+        <div class="rag-step">
+          <div class="rag-step-number">3</div>
+          <div class="rag-step-content">
+            <div class="rag-step-header">
+              <div class="rag-step-icon">
+                <span class="material-icons">auto_awesome</span>
+              </div>
+              <h3>Generation</h3>
+            </div>
+            <p>AI generates predictions, risk scores, and recommendations based on both the current change and relevant historical patterns</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="knowledge-sources-section">
+        <h3 class="subsection-title">
+          <span class="material-icons">library_books</span>
+          Knowledge Sources Used by RAG
+        </h3>
+        <div class="knowledge-grid">
+          <div class="knowledge-item">
+            <span class="material-icons">account_tree</span>
+            <div>
+              <h4>Device Relationship Graph</h4>
+              <p>Neo4j graph database storing all device connections and dependencies</p>
+            </div>
+          </div>
+          <div class="knowledge-item">
+            <span class="material-icons">security</span>
+            <div>
+              <h4>CVE Database</h4>
+              <p>NIST National Vulnerability Database with known security vulnerabilities</p>
+            </div>
+          </div>
+          <div class="knowledge-item">
+            <span class="material-icons">history</span>
+            <div>
+              <h4>Historical Changes</h4>
+              <p>Past change records with outcomes, failures, and success patterns</p>
+            </div>
+          </div>
+          <div class="knowledge-item">
+            <span class="material-icons">gavel</span>
+            <div>
+              <h4>Compliance Rules</h4>
+              <p>Regulatory requirements database (FDA, IEC 62443, NIST CSF)</p>
+            </div>
+          </div>
+          <div class="knowledge-item">
+            <span class="material-icons">description</span>
+            <div>
+              <h4>Device Documentation</h4>
+              <p>Manufacturer specifications, firmware versions, and known issues</p>
+            </div>
+          </div>
+          <div class="knowledge-item">
+            <span class="material-icons">warning</span>
+            <div>
+              <h4>Incident Reports</h4>
+              <p>Past failures, root cause analyses, and mitigation strategies</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APIs & Data Sources Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">api</span>
+        <h2>Data Sources & Integration Points</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="section-subtitle">The system integrates with multiple data sources and external services to gather comprehensive information for accurate impact predictions.</p>
+
+      <div class="api-list">
+        <div class="api-item">
+          <div class="api-icon api-icon-blue">
+            <span class="material-icons">storage</span>
+          </div>
+          <div class="api-content">
+            <h3>Graph Database API</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> Neo4j Cypher Queries</span>
+              <span><strong>Purpose:</strong> Query device relationships, trace dependencies, and calculate blast radius</span>
+            </div>
+          </div>
+        </div>
+        <div class="api-item">
+          <div class="api-icon api-icon-red">
+            <span class="material-icons">cloud</span>
+          </div>
+          <div class="api-content">
+            <h3>NIST NVD API</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> REST API</span>
+              <span><strong>Purpose:</strong> Query CVE database for security threats and vulnerability information</span>
+            </div>
+          </div>
+        </div>
+        <div class="api-item">
+          <div class="api-icon api-icon-green">
+            <span class="material-icons">build</span>
+          </div>
+          <div class="api-content">
+            <h3>Simulation Engine</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> Virtual environment sandbox</span>
+              <span><strong>Purpose:</strong> Test proposed changes in isolated virtual replicas of production systems</span>
+            </div>
+          </div>
+        </div>
+        <div class="api-item">
+          <div class="api-icon api-icon-purple">
+            <span class="material-icons">verified_user</span>
+          </div>
+          <div class="api-content">
+            <h3>Compliance Database</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> Internal PostgreSQL</span>
+              <span><strong>Purpose:</strong> Track GxP validation status and regulatory requirements</span>
+            </div>
+          </div>
+        </div>
+        <div class="api-item">
+          <div class="api-icon api-icon-orange">
+            <span class="material-icons">analytics</span>
+          </div>
+          <div class="api-content">
+            <h3>Device Telemetry API</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> Time-series database (InfluxDB)</span>
+              <span><strong>Purpose:</strong> Monitor real-time device metrics and compare predictions vs. actual outcomes</span>
+            </div>
+          </div>
+        </div>
+        <div class="api-item">
+          <div class="api-icon api-icon-blue">
+            <span class="material-icons">inventory</span>
+          </div>
+          <div class="api-content">
+            <h3>Device Management API</h3>
+            <div class="api-details">
+              <span><strong>Technology:</strong> REST API</span>
+              <span><strong>Purpose:</strong> Retrieve device configurations, firmware versions, and specifications</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Impact Section -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="material-icons">trending_up</span>
+        <h2>Expected Business Impact</h2>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="impact-grid">
+        <div class="impact-item">
+          <div class="impact-icon impact-icon-green">
+            <span class="material-icons">shield</span>
+          </div>
+          <div class="impact-content">
+            <div class="impact-value">85%</div>
+            <div class="impact-label">Reduction in change-related failures</div>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-icon impact-icon-blue">
+            <span class="material-icons">speed</span>
+          </div>
+          <div class="impact-content">
+            <div class="impact-value">70%</div>
+            <div class="impact-label">Faster impact analysis (8 min vs. 12+ hours)</div>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-icon impact-icon-orange">
+            <span class="material-icons">savings</span>
+          </div>
+          <div class="impact-content">
+            <div class="impact-value">$1.8-3M</div>
+            <div class="impact-label">Annual cost avoidance</div>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-icon impact-icon-red">
+            <span class="material-icons">security</span>
+          </div>
+          <div class="impact-content">
+            <div class="impact-value">83%</div>
+            <div class="impact-label">Reduction in security incidents from changes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Section -->
+  <div class="cta-card">
+    <div class="cta-content">
+      <h2>Ready to Transform Change Management?</h2>
+      <p>Start analyzing your first change request with AI-powered predictive insights</p>
+      <button class="cta-button" (click)="startAnalysis()">
+        <span class="material-icons">rocket_launch</span>
+        Start AI Analysis
+        <span class="material-icons">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+
+</div>

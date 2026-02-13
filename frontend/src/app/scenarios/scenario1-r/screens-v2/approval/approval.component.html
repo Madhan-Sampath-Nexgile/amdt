@@ -1,0 +1,453 @@
+<!-- Human-in-the-Loop Approval Gateway - Enhanced Technical View -->
+<div class="approval-container">
+  <!-- Header -->
+  <div class="approval-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <span class="material-icons">gavel</span>
+      </div>
+      <div class="header-text">
+        <h1>Human Decision Required</h1>
+        <p>AI has generated recovery options - your approval is needed to proceed</p>
+      </div>
+    </div>
+    <!-- Technical Metrics Bar -->
+    <div class="header-metrics">
+      <div class="metric-chip">
+        <span class="material-icons">psychology</span>
+        <span>5 Agents Analyzed</span>
+      </div>
+      <div class="metric-chip">
+        <span class="material-icons">analytics</span>
+        <span>Monte Carlo: 10K runs</span>
+      </div>
+      <div class="metric-chip">
+        <span class="material-icons">verified</span>
+        <span>MCDA Score: 94.2</span>
+      </div>
+    </div>
+    <div class="header-deadline" *ngIf="approvalRequest">
+      <span class="material-icons">timer</span>
+      <span class="deadline-label">Decision Deadline</span>
+      <span class="deadline-value">{{ getDeadlineCountdown() }}</span>
+    </div>
+  </div>
+
+  <!-- Crisis Context with Technical Details -->
+  <div class="crisis-context" *ngIf="scenarioInput">
+    <div class="context-badge critical">
+      <span class="material-icons">warning</span>
+      {{ scenarioInput.severity }} SEVERITY
+    </div>
+    <div class="context-details">
+      <span><strong>Crisis:</strong> {{ scenarioInput.name }}</span>
+      <span><strong>Device:</strong> {{ scenarioInput.affectedSystem.deviceName }}</span>
+      <span><strong>Location:</strong> {{ scenarioInput.affectedSystem.location }}</span>
+    </div>
+    <div class="context-technical">
+      <div class="tech-badge">
+        <span class="material-icons">memory</span>
+        <span>PLC: {{ scenarioInput.affectedSystem.deviceType }}</span>
+      </div>
+      <div class="tech-badge">
+        <span class="material-icons">factory</span>
+        <span>Line: {{ scenarioInput.affectedSystem.productionLine }}</span>
+      </div>
+      <div class="tech-badge criticality" [ngClass]="scenarioInput.affectedSystem.criticality.toLowerCase()">
+        <span class="material-icons">priority_high</span>
+        <span>{{ scenarioInput.affectedSystem.criticality }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="approval-grid" *ngIf="decision">
+    <!-- Left: Strategy Options -->
+    <div class="options-panel">
+      <div class="panel-header">
+        <span class="material-icons">lightbulb</span>
+        <h2>AI-Generated Recovery Strategies</h2>
+        <span class="ai-badge">
+          <span class="material-icons">auto_awesome</span>
+          AI Recommended
+        </span>
+      </div>
+
+      <div class="options-list">
+        <div
+          *ngFor="let option of decision.options; trackBy: trackOptionById"
+          class="option-card"
+          [class.selected]="selectedOptionId === option.id"
+          [class.recommended]="option.isRecommended"
+          (click)="selectOption(option.id)">
+
+          <!-- Recommended Badge -->
+          <div class="recommended-badge" *ngIf="option.isRecommended">
+            <span class="material-icons">star</span>
+            AI Recommended
+          </div>
+
+          <!-- Option Header -->
+          <div class="option-header">
+            <div class="option-select">
+              <span class="material-icons">{{ selectedOptionId === option.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</span>
+            </div>
+            <div class="option-info">
+              <h3>{{ option.name }}</h3>
+              <p>{{ option.description }}</p>
+            </div>
+          </div>
+
+          <!-- Key Metrics -->
+          <div class="option-metrics">
+            <div class="metric success-metric">
+              <span class="metric-icon material-icons">trending_up</span>
+              <div class="metric-content">
+                <span class="metric-value">{{ option.successProbability }}%</span>
+                <span class="metric-label">Success Rate</span>
+              </div>
+            </div>
+            <div class="metric time-metric">
+              <span class="metric-icon material-icons">schedule</span>
+              <div class="metric-content">
+                <span class="metric-value">{{ formatTime(option.estimatedImpact.time) }}</span>
+                <span class="metric-label">Duration</span>
+              </div>
+            </div>
+            <div class="metric cost-metric">
+              <span class="metric-icon material-icons">attach_money</span>
+              <div class="metric-content">
+                <span class="metric-value">{{ formatCurrency(option.estimatedImpact.cost) }}</span>
+                <span class="metric-label">Est. Cost</span>
+              </div>
+            </div>
+            <div class="metric risk-metric" [ngClass]="getRiskClass(option.riskLevel)">
+              <span class="metric-icon material-icons">{{ getRiskIcon(option.riskLevel) }}</span>
+              <div class="metric-content">
+                <span class="metric-value">{{ option.riskLevel }}</span>
+                <span class="metric-label">Risk Level</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pros & Cons -->
+          <div class="option-tradeoffs">
+            <div class="tradeoff pros">
+              <h4><span class="material-icons">add_circle</span> Advantages</h4>
+              <ul>
+                <li *ngFor="let pro of option.pros">{{ pro }}</li>
+              </ul>
+            </div>
+            <div class="tradeoff cons">
+              <h4><span class="material-icons">remove_circle</span> Considerations</h4>
+              <ul>
+                <li *ngFor="let con of option.cons">{{ con }}</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- AI Confidence -->
+          <div class="option-confidence">
+            <div class="confidence-bar">
+              <div class="confidence-fill" [style.width.%]="option.confidence"></div>
+            </div>
+            <span class="confidence-label">AI Confidence: {{ option.confidence }}%</span>
+          </div>
+
+          <!-- Technical Analysis Details (Expanded) -->
+          <div class="option-technical" *ngIf="selectedOptionId === option.id">
+            <div class="tech-grid">
+              <div class="tech-item">
+                <span class="tech-label">Monte Carlo P95</span>
+                <span class="tech-value">{{ option.successProbability - 8 }}% - {{ option.successProbability + 3 }}%</span>
+              </div>
+              <div class="tech-item">
+                <span class="tech-label">MCDA Weighted Score</span>
+                <span class="tech-value">{{ (option.successProbability * 0.4 + (100 - option.estimatedImpact.cost/100) * 0.3 + option.confidence * 0.3) | number:'1.1-1' }}</span>
+              </div>
+              <div class="tech-item">
+                <span class="tech-label">Dependency Impact</span>
+                <span class="tech-value">3 upstream, 7 downstream</span>
+              </div>
+              <div class="tech-item">
+                <span class="tech-label">Rollback Complexity</span>
+                <span class="tech-value">{{ option.riskLevel === 'LOW' ? 'Simple' : option.riskLevel === 'MEDIUM' ? 'Moderate' : 'Complex' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Analysis Panel -->
+      <div class="risk-analysis-panel">
+        <div class="panel-header">
+          <span class="material-icons">shield</span>
+          <h2>Risk Analysis Framework</h2>
+        </div>
+        <div class="risk-content">
+          <!-- Risk Matrix -->
+          <div class="risk-matrix">
+            <h4><span class="material-icons">grid_view</span> Risk Assessment Matrix</h4>
+            <div class="matrix-grid">
+              <div class="matrix-cell" *ngFor="let risk of riskFactors" [ngClass]="risk.severity">
+                <span class="risk-name">{{ risk.name }}</span>
+                <span class="risk-score">{{ risk.score | number:'1.1-1' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monte Carlo Results -->
+          <div class="monte-carlo-section">
+            <h4><span class="material-icons">casino</span> Monte Carlo Simulation Results</h4>
+            <div class="simulation-stats">
+              <div class="sim-stat">
+                <span class="stat-value">10,000</span>
+                <span class="stat-label">Iterations</span>
+              </div>
+              <div class="sim-stat">
+                <span class="stat-value">87.3%</span>
+                <span class="stat-label">Success P50</span>
+              </div>
+              <div class="sim-stat">
+                <span class="stat-value">78.9%</span>
+                <span class="stat-label">Success P95</span>
+              </div>
+              <div class="sim-stat">
+                <span class="stat-value">$12.4K</span>
+                <span class="stat-label">VaR (95%)</span>
+              </div>
+            </div>
+            <div class="distribution-chart">
+              <div class="chart-bar" *ngFor="let bar of distributionBars" [style.height.%]="bar.height" [ngClass]="bar.class">
+                <span class="bar-tooltip">{{ bar.label }}: {{ bar.value }}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCDA Criteria -->
+          <div class="mcda-section">
+            <h4><span class="material-icons">balance</span> MCDA Decision Criteria</h4>
+            <div class="criteria-list">
+              <div class="criteria-item" *ngFor="let criteria of mcdaCriteria">
+                <div class="criteria-header">
+                  <span class="criteria-name">{{ criteria.name }}</span>
+                  <span class="criteria-weight">Weight: {{ criteria.weight }}%</span>
+                </div>
+                <div class="criteria-bar">
+                  <div class="criteria-fill" [style.width.%]="criteria.score"></div>
+                </div>
+                <span class="criteria-score">{{ criteria.score | number:'1.1-1' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Decision Panel -->
+    <div class="decision-panel">
+      <!-- Selected Strategy Summary -->
+      <div class="summary-card" *ngIf="getSelectedOption() as selected">
+        <div class="summary-header">
+          <span class="material-icons">check_circle</span>
+          <h3>Selected Strategy</h3>
+        </div>
+        <div class="summary-content">
+          <h4>{{ selected.name }}</h4>
+          <div class="summary-stats">
+            <div class="stat">
+              <span class="stat-value">{{ selected.successProbability }}%</span>
+              <span class="stat-label">Success</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">{{ formatTime(selected.estimatedImpact.time) }}</span>
+              <span class="stat-label">Time</span>
+            </div>
+            <div class="stat" [ngClass]="getRiskClass(selected.riskLevel)">
+              <span class="stat-value">{{ selected.riskLevel }}</span>
+              <span class="stat-label">Risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recovery Plan Preview -->
+      <div class="plan-preview" *ngIf="recoveryPlan">
+        <div class="preview-header">
+          <span class="material-icons">playlist_play</span>
+          <h3>Recovery Plan ({{ recoveryPlan.steps.length }} Steps)</h3>
+        </div>
+        <div class="steps-list">
+          <div *ngFor="let step of recoveryPlan.steps; let i = index; trackBy: trackStepById" class="step-item">
+            <span class="step-number">{{ i + 1 }}</span>
+            <div class="step-content">
+              <span class="step-name">{{ step.name }}</span>
+              <span class="step-target">{{ step.targetDevice }}</span>
+            </div>
+            <span class="step-rollback" *ngIf="step.canRollback">
+              <span class="material-icons" title="Rollback available">undo</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Requirements -->
+      <div class="compliance-card">
+        <div class="compliance-header">
+          <span class="material-icons">policy</span>
+          <h3>Compliance Requirements</h3>
+          <span class="compliance-status compliant">
+            <span class="material-icons">check_circle</span>
+            All Met
+          </span>
+        </div>
+        <div class="compliance-list">
+          <div class="compliance-item" *ngFor="let req of complianceRequirements">
+            <span class="material-icons" [ngClass]="req.status">
+              {{ req.status === 'met' ? 'check_circle' : req.status === 'partial' ? 'warning' : 'cancel' }}
+            </span>
+            <div class="compliance-info">
+              <span class="compliance-name">{{ req.standard }}</span>
+              <span class="compliance-desc">{{ req.requirement }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Agent Reasoning Chain -->
+      <div class="reasoning-card" *ngIf="decision.reasoning.length > 0">
+        <div class="reasoning-header">
+          <span class="material-icons">psychology</span>
+          <h3>AI Chain-of-Thought Reasoning</h3>
+          <span class="agent-badge">
+            <span class="material-icons">smart_toy</span>
+            Recovery Strategist
+          </span>
+        </div>
+        <div class="reasoning-chain">
+          <div class="reasoning-step" *ngFor="let reason of decision.reasoning; let i = index">
+            <span class="step-marker">{{ i + 1 }}</span>
+            <span class="step-text">{{ reason }}</span>
+          </div>
+        </div>
+        <div class="reasoning-meta">
+          <div class="meta-item">
+            <span class="material-icons">psychology</span>
+            <span>Confidence: {{ decision.confidence }}%</span>
+          </div>
+          <div class="meta-item">
+            <span class="material-icons">groups</span>
+            <span>3 Agents Contributed</span>
+          </div>
+          <div class="meta-item">
+            <span class="material-icons">storage</span>
+            <span>12 RAG Retrievals</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Impact Assessment -->
+      <div class="impact-card">
+        <div class="impact-header">
+          <span class="material-icons">assessment</span>
+          <h3>Impact Assessment</h3>
+        </div>
+        <div class="impact-matrix">
+          <div class="impact-row">
+            <span class="impact-category">Production Impact</span>
+            <div class="impact-bar">
+              <div class="impact-fill low" style="width: 25%"></div>
+            </div>
+            <span class="impact-label">Minimal</span>
+          </div>
+          <div class="impact-row">
+            <span class="impact-category">System Downtime</span>
+            <div class="impact-bar">
+              <div class="impact-fill medium" style="width: 45%"></div>
+            </div>
+            <span class="impact-label">15-30 min</span>
+          </div>
+          <div class="impact-row">
+            <span class="impact-category">Data Risk</span>
+            <div class="impact-bar">
+              <div class="impact-fill low" style="width: 15%"></div>
+            </div>
+            <span class="impact-label">Very Low</span>
+          </div>
+          <div class="impact-row">
+            <span class="impact-category">Cost Exposure</span>
+            <div class="impact-bar">
+              <div class="impact-fill medium" style="width: 35%"></div>
+            </div>
+            <span class="impact-label">$5K-15K</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approval Actions -->
+      <div class="approval-actions">
+        <div class="approver-info">
+          <label>Approving As:</label>
+          <div class="approver-badge">
+            <span class="material-icons">person</span>
+            <span>{{ approverName }}</span>
+            <span class="role-badge">Plant Manager</span>
+          </div>
+        </div>
+
+        <div class="comments-field">
+          <label>Comments (Optional)</label>
+          <textarea
+            [(ngModel)]="approvalComments"
+            placeholder="Add any comments or conditions for approval..."
+            rows="3">
+          </textarea>
+        </div>
+
+        <div class="action-buttons">
+          <button class="approve-btn" (click)="approve()" [disabled]="!selectedOptionId">
+            <span class="material-icons">check_circle</span>
+            <span class="btn-text">
+              <span class="btn-title">Approve & Execute</span>
+              <span class="btn-subtitle">Proceed with recovery plan</span>
+            </span>
+          </button>
+          <button class="reject-btn" (click)="openRejectDialog()">
+            <span class="material-icons">cancel</span>
+            Reject
+          </button>
+        </div>
+
+        <div class="approval-note">
+          <span class="material-icons">verified_user</span>
+          <p>Your approval will be recorded with electronic signature for compliance (FDA 21 CFR Part 11)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Dialog -->
+  <div class="dialog-overlay" *ngIf="showRejectDialog" (click)="closeRejectDialog()">
+    <div class="reject-dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <span class="material-icons">warning</span>
+        <h3>Reject Recovery Plan</h3>
+      </div>
+      <div class="dialog-content">
+        <p>Please provide a reason for rejection. This will be logged in the audit trail.</p>
+        <textarea
+          [(ngModel)]="rejectReason"
+          placeholder="Enter reason for rejection..."
+          rows="4">
+        </textarea>
+      </div>
+      <div class="dialog-actions">
+        <button class="cancel-btn" (click)="closeRejectDialog()">Cancel</button>
+        <button class="confirm-reject-btn" (click)="reject()" [disabled]="!rejectReason.trim()">
+          <span class="material-icons">close</span>
+          Confirm Rejection
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

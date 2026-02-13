@@ -1,0 +1,192 @@
+<!-- Nexgile-Versionmind - Modern Registration Page -->
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-green-900 to-green-800 flex items-center justify-center p-4 relative overflow-hidden">
+  
+  <!-- Main Container -->
+  <div class="relative w-full max-w-lg mx-auto flex items-center justify-center">
+    
+    <!-- Centered Registration Form -->
+    <div class="relative z-10 w-full max-w-[450px]">
+      <div class="bg-white border border-gray-200 shadow-xl rounded-3xl hover:shadow-2xl hover:border-green-200 transition-all duration-300">
+        <!-- Registration Form Container -->
+        <div class="p-8 lg:p-10">
+          <!-- Form Header -->
+          <div class="relative mb-4 text-center after:content-[''] after:absolute after:-bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-15 after:h-1 after:bg-gradient-to-r after:from-green-600 after:to-green-500 after:rounded-sm">
+            <!-- Logo & Brand -->
+            <div class="flex items-center justify-center space-x-3 mb-3">
+              <div class="w-14 h-14 bg-green-600 rounded-2xl flex items-center justify-center border border-green-500 hover:scale-105 transition-transform duration-300">
+                <span class="material-icons text-2xl text-white">security</span>
+              </div>
+              <div>
+                <h1 class="text-2xl font-bold text-gray-900">Nexgile-Versionmind</h1>
+                <p class="text-gray-600 text-xs">Intelligent Versioning for Industry</p>
+              </div>
+            </div>
+          </div>
+          <!-- Registration Form -->
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-3">
+            <!-- Name Fields -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="firstName" class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                <input
+                  id="firstName"
+                  type="text"
+                  formControlName="firstName"
+                  class="block w-full pl-3 pr-3 py-3 bg-white border border-gray-300 rounded-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-green-100 transition-all duration-300"
+                  placeholder="John"
+                />
+                <div *ngIf="registerForm.get('firstName')?.invalid && registerForm.get('firstName')?.touched" class="mt-2 text-sm text-red-600 flex items-center">
+                  <span class="material-icons text-red-600 text-sm mr-1">error</span>
+                  First name is required
+                </div>
+              </div>
+              <div>
+                <label for="lastName" class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                <input
+                  id="lastName"
+                  type="text"
+                  formControlName="lastName"
+                  class="block w-full pl-3 pr-3 py-3 bg-white border border-gray-300 rounded-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-green-100 transition-all duration-300"
+                  placeholder="Doe"
+                />
+                <div *ngIf="registerForm.get('lastName')?.invalid && registerForm.get('lastName')?.touched" class="mt-2 text-sm text-red-600 flex items-center">
+                  <span class="material-icons text-red-600 text-sm mr-1">error</span>
+                  Last name is required
+                </div>
+              </div>
+            </div>
+            
+            <!-- Email Field -->
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="material-icons text-gray-400 text-sm">email</span>
+                </div>
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  class="block w-full pl-10 pr-3 py-3 bg-white border border-gray-300 rounded-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-green-100 transition-all duration-300"
+                  placeholder="john.doe@company.com"
+                />
+              </div>
+              <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="mt-2 text-sm text-red-600 flex items-center">
+                <span class="material-icons text-red-600 text-sm mr-1">error</span>
+                <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required</span>
+                <span *ngIf="registerForm.get('email')?.errors?.['email']">Please enter a valid email</span>
+              </div>
+            </div>
+            
+            <!-- Password Field -->
+            <div>
+              <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="material-icons text-gray-400 text-sm">lock</span>
+                </div>
+                <input
+                  id="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  formControlName="password"
+                  class="block w-full pl-10 pr-12 py-3 bg-white border border-gray-300 rounded-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-green-100 transition-all duration-300"
+                  placeholder="Create a strong password"
+                />
+                <button
+                  type="button"
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  (click)="togglePasswordVisibility()"
+                >
+                  <span class="material-icons text-gray-400 text-sm">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+              <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="mt-2 text-sm text-red-600 flex items-center">
+                <span class="material-icons text-red-600 text-sm mr-1">error</span>
+                <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required</span>
+                <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Password must be at least 6 characters</span>
+              </div>
+            </div>
+            
+            <!-- Confirm Password Field -->
+            <div>
+              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="material-icons text-gray-400 text-sm">lock</span>
+                </div>
+                <input
+                  id="confirmPassword"
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  class="block w-full pl-10 pr-12 py-3 bg-white border border-gray-300 rounded-2xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:-translate-y-0.5 focus:shadow-lg focus:shadow-green-100 transition-all duration-300"
+                  placeholder="Confirm your password"
+                />
+                <button
+                  type="button"
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  (click)="toggleConfirmPasswordVisibility()"
+                >
+                  <span class="material-icons text-gray-400 text-sm">{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+              </div>
+              <div *ngIf="registerForm.get('confirmPassword')?.errors?.['passwordMismatch']" class="mt-2 text-sm text-red-600 flex items-center">
+                <span class="material-icons text-red-600 text-sm mr-1">error</span>
+                Passwords do not match
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              [disabled]="registerForm.invalid || isLoading"
+              class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-2xl text-sm font-medium text-white bg-green-600 hover:bg-green-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-200 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+            >
+              <span *ngIf="!isLoading">Create Account</span>
+              <span *ngIf="isLoading" class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Creating Account...
+              </span>
+            </button>
+
+            <!-- Error Message -->
+            <div *ngIf="errorMessage" class="bg-red-50 border border-red-200 rounded-xl p-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <span class="material-icons text-red-400">warning</span>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm text-red-600">{{ errorMessage }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Success Message -->
+            <div *ngIf="successMessage" class="bg-green-50 border border-green-200 rounded-xl p-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <span class="material-icons text-green-400">check_circle</span>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm text-green-600">{{ successMessage }}</p>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Login Link -->
+          <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+              Already have an account?
+              <a routerLink="/auth/login" class="font-medium text-green-600 hover:text-green-700">
+                Sign in here
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

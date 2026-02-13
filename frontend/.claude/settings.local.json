@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(test -f \"C:\\Users\\Hi\\Desktop\\Proposals\\2025_proposals\\Manufacturing_nexgile\\Proposal\\Project_Angular\\nexgile-versionmind\\src\\favicon.ico\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

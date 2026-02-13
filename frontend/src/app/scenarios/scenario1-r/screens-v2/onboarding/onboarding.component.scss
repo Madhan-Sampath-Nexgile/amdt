@@ -1,0 +1,676 @@
+// Onboarding Page - Matching Dashboard Professional Styling
+// Following Dashboard Design Patterns
+
+// Page Header - matches dashboard
+.page-header {
+  margin-bottom: 2rem;
+
+  @media (max-width: 100%) {
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    margin-bottom: 1rem;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+
+    .material-icons {
+      font-size: 1.25rem;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// KPI Grid - matches dashboard
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 32px;
+  animation: fadeInUp 0.6s ease-out;
+
+  @media (max-width: 100%) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  cursor: default;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .material-icons {
+        font-size: 24px;
+        color: white;
+      }
+    }
+  }
+
+  .kpi-content {
+    .kpi-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+
+      .kpi-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 500;
+
+        .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          animation: pulse 2s infinite;
+        }
+
+        &.status-success {
+          color: var(--success-green);
+
+          .status-dot {
+            background: var(--success-green);
+          }
+        }
+      }
+    }
+  }
+
+  // Color variants - matching dashboard with green theme
+  &.kpi-blue .kpi-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  &.kpi-green .kpi-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  &.kpi-purple .kpi-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  &.kpi-orange .kpi-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+}
+
+// Content Wrapper - clean background
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+// Content Sections - matching dashboard cards
+.content-section {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+
+    .section-icon {
+      font-size: 28px;
+      color: var(--success-green);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0;
+    }
+  }
+
+  .section-intro {
+    font-size: 0.9375rem;
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+}
+
+// Workflow Timeline
+.workflow-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .phase-card {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: white;
+      border-color: var(--success-green);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+
+    .phase-number {
+      flex-shrink: 0;
+      width: 2.5rem;
+      height: 2.5rem;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .phase-content {
+      flex: 1;
+
+      .phase-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 8px;
+        gap: 12px;
+
+        h3 {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #1e293b;
+          margin: 0;
+        }
+
+        .phase-duration {
+          font-size: 0.8125rem;
+          color: var(--success-green);
+          font-weight: 600;
+          background: #ecfdf5;
+          padding: 0.25rem 0.75rem;
+          border-radius: 1rem;
+          white-space: nowrap;
+        }
+      }
+
+      .phase-description {
+        color: #64748b;
+        margin-bottom: 10px;
+        font-size: 0.875rem;
+        line-height: 1.6;
+      }
+
+      .phase-activities {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        li {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          color: #64748b;
+          font-size: 0.8125rem;
+          line-height: 1.5;
+
+          .material-icons {
+            font-size: 1rem;
+            color: #10b981;
+            flex-shrink: 0;
+            margin-top: 2px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// AI Agents Grid
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+
+  .agent-card {
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: white;
+      border-color: var(--success-green);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .agent-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+
+      .agent-icon {
+        font-size: 2rem;
+        color: var(--success-green);
+        background: #ecfdf5;
+        padding: 10px;
+        border-radius: 10px;
+      }
+
+      .agent-info {
+        flex: 1;
+
+        h3 {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #1e293b;
+          margin: 0 0 4px;
+        }
+
+        .agent-model {
+          font-size: 0.75rem;
+          color: var(--success-green);
+          background: #ecfdf5;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .agent-description {
+      color: #64748b;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .agent-tools {
+      h4 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        li {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          color: #64748b;
+          font-size: 0.8125rem;
+
+          .material-icons {
+            font-size: 0.875rem;
+            color: var(--success-green);
+          }
+        }
+      }
+    }
+  }
+}
+
+// RAG Components
+.rag-components {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+
+  .rag-card {
+    background: rgba(236, 253, 245, 0.5);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid rgba(167, 243, 208, 0.8);
+
+    .rag-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+
+      .material-icons {
+        font-size: 1.75rem;
+        color: var(--success-green);
+      }
+
+      h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0;
+      }
+    }
+
+    .rag-description {
+      color: #64748b;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .rag-examples {
+      h4 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        li {
+          color: #64748b;
+          font-size: 0.8125rem;
+          padding-left: 12px;
+          position: relative;
+          line-height: 1.5;
+
+          &::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--success-green);
+            font-weight: 700;
+          }
+        }
+      }
+    }
+  }
+}
+
+// DAG Features
+.dag-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+
+  .dag-feature-card {
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+
+      .material-icons {
+        font-size: 1.75rem;
+        color: #10b981;
+      }
+
+      h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0;
+      }
+    }
+
+    .feature-description {
+      color: #64748b;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .feature-benefit {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      background: #ecfdf5;
+      padding: 10px;
+      border-radius: 8px;
+      border-left: 3px solid #10b981;
+
+      .material-icons {
+        font-size: 1rem;
+        color: #10b981;
+        flex-shrink: 0;
+      }
+
+      strong {
+        color: #065f46;
+      }
+
+      color: #047857;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+// API List
+.api-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .api-card {
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: white;
+      border-color: var(--success-green);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .api-header {
+      margin-bottom: 12px;
+
+      .api-title-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+
+        h3 {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #1e293b;
+          margin: 0;
+        }
+
+        .api-method {
+          font-size: 0.6875rem;
+          font-weight: 600;
+          padding: 4px 10px;
+          border-radius: 4px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+
+          &.rest {
+            background: #d1fae5;
+            color: #047857;
+          }
+
+          &.websocket {
+            background: #fef3c7;
+            color: #92400e;
+          }
+        }
+      }
+    }
+
+    .api-purpose {
+      color: #64748b;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .api-endpoints {
+      h4 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        li {
+          code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8125rem;
+            color: #1e293b;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            display: block;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .workflow-timeline .phase-card {
+    flex-direction: column;
+
+    .phase-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+
+  .agents-grid,
+  .rag-components,
+  .dag-features {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,41 @@
+<!-- Modern Manufacturing Layout -->
+<div class="modern-layout">
+        <!-- Modern Navbar -->
+        <app-navbar [sidebarOpen]="sidebarOpen">
+        </app-navbar>
+
+  <!-- Modern Sidebar -->
+  <app-sidebar 
+    [isOpen]="sidebarOpen"
+    (toggle)="onSidebarToggle($event)">
+  </app-sidebar>
+
+  <!-- Main Content Area -->
+  <main class="main-content" [class.sidebar-open]="sidebarOpen" [class.sidebar-closed]="!sidebarOpen">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" *ngIf="isLoading$ | async as isLoading">
+      <div class="loading-content">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
+        <div class="loading-text" *ngIf="loadingMessage$ | async as loadingMessage">{{ loadingMessage }}</div>
+        <div class="loading-progress" *ngIf="loadingProgress$ | async as loadingProgress">
+          <div class="progress-bar" *ngIf="loadingProgress > 0">
+            <div class="progress-fill" [style.width.%]="loadingProgress"></div>
+          </div>
+          <div class="progress-text" *ngIf="loadingProgress > 0">{{ loadingProgress }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div class="mobile-overlay" 
+       *ngIf="sidebarOpen && isMobile">
+  </div>
+</div>

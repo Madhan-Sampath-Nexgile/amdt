@@ -1,0 +1,64 @@
+<!-- Modern Streamlined Sidebar - Black Theme with Green Accents -->
+<div class="sidebar" [class.collapsed]="!isOpen">
+
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon" (click)="toggleSidebar()">
+        <span class="material-icons">security</span>
+      </div>
+      <span class="sidebar-brand-text">Nexgile-Versionmind</span>
+    </div>
+    <button class="sidebar-toggle" (click)="toggleSidebar()">
+      <span class="material-icons">chevron_left</span>
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of menuItems" class="nav-item" [class.has-children]="item.children" [class.has-separator]="item.separator" [class.logout-item]="item.action === 'logout'" [attr.data-item-id]="item.id">
+        <!-- Parent Menu Item -->
+        <div
+          class="nav-link"
+          [class.active]="item.isActive"
+          [class.expanded]="item.isExpanded"
+          [class.logout-link]="item.action === 'logout'"
+          (click)="handleMenuClick(item)"
+          [routerLink]="!item.children && item.route ? item.route : null"
+          [routerLinkActive]="!item.children ? 'active' : ''"
+          [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+        >
+          <div class="nav-icon">
+            <span class="material-icons">{{ item.icon }}</span>
+          </div>
+          <span class="nav-label">{{ item.label }}</span>
+          <span class="nav-badge" *ngIf="item.badge && item.badge > 0">{{ item.badge }}</span>
+          <span class="nav-arrow" *ngIf="item.children">
+            <span class="material-icons">{{ item.isExpanded ? 'expand_less' : 'expand_more' }}</span>
+          </span>
+        </div>
+
+        <!-- Children Menu Items -->
+        <ul
+          class="nav-children"
+          *ngIf="item.children"
+          [class.expanded]="item.isExpanded"
+        >
+          <li *ngFor="let child of item.children" class="nav-child">
+            <a
+              class="nav-child-link"
+              [class.active]="child.isActive"
+              [routerLink]="child.route"
+            >
+              <div class="nav-child-icon">
+                <span class="material-icons">{{ child.icon }}</span>
+              </div>
+              <span class="nav-child-label">{{ child.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</div>

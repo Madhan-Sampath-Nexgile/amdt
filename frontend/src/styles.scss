@@ -1,0 +1,1158 @@
+/* ============================================================================
+   Local Fonts - MUST be first import
+   ============================================================================ */
+@import 'assets/fonts/fonts.scss';
+
+/* Tailwind CSS Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global Styles for Nexgile-Versionmind */
+
+/* CSS Variables for Custom Properties */
+:root {
+  /* Nexgile-Versionmind Color Palette - Green Theme */
+  --primary-green: #059669;
+  --primary-green-light: #10b981;
+  --primary-green-dark: #047857;
+  --primary-navy: #065f46;
+  --accent-orange: #F59E0B;
+  --accent-orange-dark: #D97706;
+  --accent-light-orange: #FCD34D;
+  --executive-dark: #064e3b;
+  --premium-green: #059669;
+  --deep-green: #047857;
+  --rich-orange: #D97706;
+  --success-green: #059669;
+  --success-green-dark: #047857;
+  --warning-amber: #D97706;
+  --warning-amber-dark: #B45309;
+  --danger-red: #DC2626;
+  --danger-red-dark: #B91C1C;
+  --info-cyan: #0891B2;
+
+  /* NEXGILE specific colors - Green Theme */
+  --ot-green: #059669;
+  --ot-green-light: #10b981;
+  --compliance-green: #059669;
+  --maintenance-orange: #F59E0B;
+  --security-red: #DC2626;
+  --manufacturing-gray: #F8FAFC;
+  --manufacturing-gray-dark: #E2E8F0;
+  
+  /* Z-index layers */
+  --z-dropdown: 1000;
+  --z-sticky: 100;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+
+  /* Typography Scale - Dashboard Reference Standards */
+  --font-size-display: 28px;
+  --font-size-h1: 20px;
+  --font-size-h2: 16px;
+  --font-size-h3: 18px;
+  --font-size-h4: 16px;
+  --font-size-h5: 14px;
+  --font-size-h6: 12px;
+  --font-size-base: 14px;
+  --font-size-small: 12px;
+  --font-size-xs: 11px;
+  --font-size-xxs: 10px;
+
+  /* Line Heights */
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Font Weights */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Letter Spacing */
+  --letter-spacing-tight: -0.3px;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.5px;
+}
+
+/* Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Global Typography - Dashboard Reference Standards */
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  font-weight: var(--font-weight-normal);
+  color: var(--primary-navy);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--primary-navy);
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1) !important;
+  font-weight: var(--font-weight-bold) !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+  line-height: 24px !important;
+}
+
+h2 {
+  font-size: var(--font-size-h2) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+}
+
+h3 {
+  font-size: var(--font-size-h3) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+h4 {
+  font-size: var(--font-size-h4) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+h5 {
+  font-size: var(--font-size-h5) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+h6 {
+  font-size: var(--font-size-h6) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+
+p {
+  font-size: var(--font-size-small) !important;
+  line-height: var(--line-height-normal) !important;
+  margin: 0;
+}
+
+small {
+  font-size: var(--font-size-xxs) !important;
+}
+
+.btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: var(--font-size-xs) !important;
+  font-weight: var(--font-weight-medium) !important;
+  letter-spacing: var(--letter-spacing-normal) !important;
+}
+
+/* Text Utilities */
+.text-display {
+  font-size: var(--font-size-display) !important;
+  font-weight: var(--font-weight-bold) !important;
+  letter-spacing: var(--letter-spacing-tight) !important;
+}
+
+.text-small {
+  font-size: var(--font-size-small) !important;
+}
+
+.text-xs {
+  font-size: var(--font-size-xs) !important;
+}
+
+.text-xxs {
+  font-size: var(--font-size-xxs) !important;
+}
+
+.font-medium {
+  font-weight: var(--font-weight-medium) !important;
+}
+
+.font-semibold {
+  font-weight: var(--font-weight-semibold) !important;
+}
+
+.font-bold {
+  font-weight: var(--font-weight-bold) !important;
+}
+
+.btn-sm {
+  font-size: 10px !important;
+}
+
+.card-title {
+  font-size: 14px !important;
+}
+
+.section-title {
+  font-size: 16px !important;
+}
+
+.page-title {
+  font-size: 20px !important;
+}
+
+.page-subtitle {
+  font-size: 12px !important;
+}
+
+html {
+  font-size: 14px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #1F2937;
+  background-color: #F8F9FA;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure all elements use IBM Plex Sans */
+*, *::before, *::after {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Typography Utilities */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--primary-navy);
+  letter-spacing: -0.01em;
+}
+
+/* Font Family Utility Classes */
+.font-primary {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.font-display {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.font-executive {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 500;
+}
+
+/* Ensure all text elements use consistent font */
+p, span, div, a, button, input, textarea, select, label, small, strong, em, b, i {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: linear-gradient(180deg, #F8F9FA, #F0F2F5);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--accent-orange), var(--rich-orange));
+  border-radius: 6px;
+  border: 2px solid #F8F9FA;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--accent-light-orange), var(--accent-orange));
+}
+
+/* Material Icons Size Classes */
+.material-icons {
+  &.md-18 { font-size: 18px; }
+  &.md-24 { font-size: 24px; }
+  &.md-36 { font-size: 36px; }
+  &.md-48 { font-size: 48px; }
+}
+
+/* Custom Component Styles - Manufacturing Design System */
+.nexgile-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nexgile-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.manufacturing-card {
+  @extend .nexgile-card;
+}
+
+.kpi-card {
+  @apply nexgile-card bg-gradient-to-br from-white to-gray-50;
+}
+
+.kpi-card.primary {
+  @apply bg-gradient-to-br from-success-green to-green-700 text-white;
+}
+
+.kpi-card.success {
+  @apply bg-gradient-to-br from-success-green to-green-600 text-white;
+}
+
+.kpi-card.warning {
+  @apply bg-gradient-to-br from-warning-amber to-orange-600 text-white;
+}
+
+.kpi-card.danger {
+  @apply bg-gradient-to-br from-danger-red to-red-600 text-white;
+}
+
+.kpi-card.ot {
+  @apply bg-gradient-to-br from-success-green to-green-700 text-white;
+}
+
+.kpi-card.compliance {
+  @apply bg-gradient-to-br from-compliance-green to-green-600 text-white;
+}
+
+.kpi-card.security {
+  @apply bg-gradient-to-br from-security-red to-red-600 text-white;
+}
+
+/* Global KPI Card Styles */
+.kpi-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+}
+
+.kpi-content {
+  .kpi-label {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: rgba(100, 116, 139, 0.8) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .kpi-value {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    line-height: 1 !important;
+    margin-bottom: 12px !important;
+
+    .kpi-unit,
+    .unit {
+      font-size: 16px !important;
+      font-weight: 500 !important;
+      color: rgba(100, 116, 139, 0.6) !important;
+      margin-left: 2px !important;
+    }
+  }
+}
+
+.metric-value {
+  font-size: 1.125rem !important; /* 18px */
+  font-weight: 700 !important;
+}
+
+/* Button Styles - Typography Standards */
+/* Header buttons: 14px, weight 500, line-height 22px */
+/* Other buttons: 12px, weight 600, line-height 20px */
+
+.btn-primary {
+  @apply bg-success-green hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-secondary {
+  @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-lg transition-all duration-200;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-success {
+  @apply bg-success-green hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-warning {
+  @apply bg-warning-amber hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-danger {
+  @apply bg-danger-red hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-ot {
+  @apply bg-success-green hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-compliance {
+  @apply bg-compliance-green hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+.btn-security {
+  @apply bg-security-red hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 22px !important;
+}
+
+/* Form Styles */
+.form-input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent;
+}
+
+.form-label {
+  @apply block text-sm font-medium text-gray-700 mb-1;
+}
+
+.form-error {
+  @apply text-danger-red text-xs mt-1;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  @apply animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600;
+}
+
+/* Animation Classes */
+.fade-in {
+  animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(5, 150, 105, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(5, 150, 105, 0.6);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Animation Classes */
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.6s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* NEXGILE Button Enhancements */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  &:hover::before {
+    left: 100%;
+  }
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* NEXGILE Card Enhancements */
+.nexgile-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* NEXGILE Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  
+  &.badge-success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+  }
+  
+  &.badge-warning {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
+  }
+  
+  &.badge-danger {
+    background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+    color: #991b1b;
+  }
+  
+  &.badge-info {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #047857;
+  }
+
+  &.badge-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+  }
+
+  &.badge-ot {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+  }
+  
+  &.badge-compliance {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+  }
+  
+  &.badge-security {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+    color: white;
+  }
+}
+
+/* NEXGILE Loading States */
+.loading-dots {
+  display: inline-flex;
+  gap: 4px;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #059669;
+    animation: pulse 1.4s ease-in-out infinite both;
+
+    &:nth-child(1) { animation-delay: -0.32s; }
+    &:nth-child(2) { animation-delay: -0.16s; }
+    &:nth-child(3) { animation-delay: 0s; }
+  }
+}
+
+/* NEXGILE Form Enhancements */
+.form-input {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+  }
+}
+
+/* NEXGILE Utility Classes */
+.text-gradient {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.shadow-nexgile {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.shadow-nexgile-lg {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.border-nexgile {
+  border: 1px solid #e2e8f0;
+}
+
+.bg-nexgile {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* Responsive Utilities */
+@media (max-width: 768px) {
+  .nexgile-card {
+    @apply p-4;
+  }
+  
+  .page-title {
+    font-size: 18px !important;
+  }
+  
+  .section-title {
+    font-size: 14px !important;
+  }
+  
+  .btn {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+}
+
+/* ============================================================================
+   PREMIUM TOOLTIP STYLES - Scenario 3 Enhanced Tooltips
+   ============================================================================ */
+
+.app-tooltip {
+  position: absolute;
+  z-index: 10000;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Custom Tooltip Styles */
+.custom-tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip, 1070);
+  background: rgba(30, 41, 59, 0.95);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 250px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  backdrop-filter: blur(8px);
+  
+  &.tooltip-visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &.tooltip-hiding {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  &.tooltip-dark {
+    .tooltip-content {
+      background: rgba(22, 22, 22, 0.95);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tooltip-arrow {
+      background: rgba(22, 22, 22, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  &.tooltip-light {
+    .tooltip-content {
+      background: #ffffff;
+      color: #161616;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .tooltip-arrow {
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+    }
+  }
+}
+
+.tooltip-content {
+  padding: 12px 16px;
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.tooltip-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+}
+
+.app-tooltip.tooltip-top {
+  .tooltip-arrow {
+    bottom: -6px;
+    left: 50%;
+    margin-left: -6px;
+    border-top: none;
+    border-left: none;
+  }
+
+  &.tooltip-visible {
+    transform: scale(1) translateY(-4px);
+  }
+}
+
+.app-tooltip.tooltip-bottom {
+  .tooltip-arrow {
+    top: -6px;
+    left: 50%;
+    margin-left: -6px;
+    border-bottom: none;
+    border-right: none;
+  }
+
+  &.tooltip-visible {
+    transform: scale(1) translateY(4px);
+  }
+}
+
+.app-tooltip.tooltip-left {
+  .tooltip-arrow {
+    right: -6px;
+    top: 50%;
+    margin-top: -6px;
+    border-left: none;
+    border-bottom: none;
+  }
+
+  &.tooltip-visible {
+    transform: scale(1) translateX(-4px);
+  }
+}
+
+.app-tooltip.tooltip-right {
+  .tooltip-arrow {
+    left: -6px;
+    top: 50%;
+    margin-top: -6px;
+    border-right: none;
+    border-top: none;
+  }
+
+  &.tooltip-visible {
+    transform: scale(1) translateX(4px);
+  }
+}
+
+.tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(30, 41, 59, 0.95);
+  transform: rotate(45deg);
+}
+
+.custom-tooltip.tooltip-top .tooltip-arrow {
+  bottom: -4px;
+  left: 50%;
+  margin-left: -4px;
+}
+
+.custom-tooltip.tooltip-bottom .tooltip-arrow {
+  top: -4px;
+  left: 50%;
+  margin-left: -4px;
+}
+
+.custom-tooltip.tooltip-left .tooltip-arrow {
+  right: -4px;
+  top: 50%;
+  margin-top: -4px;
+}
+
+.custom-tooltip.tooltip-right .tooltip-arrow {
+  left: -4px;
+  top: 50%;
+  margin-top: -4px;
+}
+
+/* Keyboard Shortcuts Help Overlay */
+.keyboard-shortcuts-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.shortcuts-panel {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.shortcuts-panel h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shortcuts-list {
+  display: grid;
+  gap: 16px;
+}
+
+.shortcut-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.8);
+}
+
+.shortcut-keys {
+  display: flex;
+  gap: 4px;
+}
+
+.shortcut-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  background: white;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.shortcut-description {
+  font-size: 13px;
+  color: rgba(100, 116, 139, 0.9);
+  flex: 1;
+  padding-left: 16px;
+}
+
+/* ============================================================================
+   GLOBAL MODAL STYLES - Freeze background, sticky header/footer
+   ============================================================================ */
+
+/* Body class when modal is open - prevents background scrolling */
+body.modal-open {
+  overflow: hidden !important;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+/* Global Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal, 1050);
+  padding: 20px;
+  overflow: hidden;
+}
+
+/* Global Modal Content */
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  animation: modalSlideIn 0.3s ease-out;
+  overflow: hidden;
+
+  &.modal-small {
+    max-width: 400px;
+  }
+
+  &.modal-large {
+    max-width: 800px;
+  }
+
+  &.extra-large,
+  &.modal-xl {
+    max-width: 1000px;
+  }
+
+  &.large {
+    max-width: 900px;
+  }
+}
+
+/* Sticky Modal Header */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+
+  h2, h3 {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .modal-close,
+  .close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .material-icons {
+      font-size: 20px;
+    }
+  }
+}
+
+/* Scrollable Modal Body */
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  overscroll-behavior: contain;
+}
+
+/* Sticky Modal Footer */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: white;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+/* Modal Animation */
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

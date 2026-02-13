@@ -1,0 +1,2456 @@
+<!-- SCENARIO 2: ENTERPRISE AI AGENTIC COMPLIANCE DOCUMENTATION SYSTEM -->
+
+<div class="scenario2-container">
+  <!-- Top Navigation Bar -->
+  <nav class="scenario-nav">
+    <div class="nav-brand">
+      <span class="material-icons">smart_toy</span>
+      <span class="brand-text">AI Compliance Agent</span>
+      <span class="brand-badge">Enterprise</span>
+    </div>
+    <div class="nav-screens">
+      <button *ngFor="let screen of screens"
+        class="nav-screen-btn"
+        [class.active]="currentScreen === screen.id"
+        [class.completed]="currentScreen > screen.id">
+        <span class="material-icons">{{ screen.icon }}</span>
+        <span class="screen-name">{{ screen.name }}</span>
+      </button>
+    </div>
+    <div class="nav-status">
+      <span class="status-badge" [class.processing]="isProcessing">
+        <span class="status-dot"></span>
+        {{ isProcessing ? 'Processing' : 'Ready' }}
+      </span>
+    </div>
+  </nav>
+
+  <!-- Progress Indicator -->
+  <div class="progress-indicator">
+    <div class="progress-track">
+      <div class="progress-fill" [style.width.%]="(currentScreen / totalScreens) * 100"></div>
+    </div>
+    <div class="progress-steps">
+      <div *ngFor="let screen of screens; let i = index"
+        class="progress-step"
+        [class.active]="currentScreen === screen.id"
+        [class.completed]="currentScreen > screen.id">
+        <div class="step-dot">{{ i + 1 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 1: CHANGE INPUT ==================== -->
+  <div *ngIf="currentScreen === 1" class="screen screen-input">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">input</span>
+        <div>
+          <h1>Change Request Input</h1>
+          <p>Provide change details to trigger AI documentation generation</p>
+        </div>
+      </div>
+      <button class="btn-primary" (click)="openDemoDataModal()">
+        <span class="material-icons">dataset</span>
+        Load Demo Data
+      </button>
+    </div>
+
+    <form [formGroup]="changeForm" class="change-form">
+      <!-- Equipment Details -->
+      <div class="form-section">
+        <h3><span class="material-icons">precision_manufacturing</span> Equipment Details</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Equipment ID *</label>
+            <input type="text" formControlName="equipmentId" placeholder="e.g., PLC-LINE-03">
+          </div>
+          <div class="form-group">
+            <label>Equipment Name *</label>
+            <input type="text" formControlName="equipmentName" placeholder="Full equipment name">
+          </div>
+          <div class="form-group">
+            <label>Change Type *</label>
+            <select formControlName="changeType">
+              <option *ngFor="let type of changeTypes" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority *</label>
+            <select formControlName="priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Description -->
+      <div class="form-section">
+        <h3><span class="material-icons">description</span> Change Description</h3>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Title *</label>
+            <input type="text" formControlName="title" placeholder="Brief title for this change">
+          </div>
+          <div class="form-group full-width">
+            <label>Description * <span class="hint">(min 50 characters)</span></label>
+            <textarea formControlName="description" rows="4" placeholder="Describe the change in detail..."></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label>Technical Details *</label>
+            <textarea formControlName="technicalDetails" rows="3" placeholder="PLC parameters, configuration changes, etc."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regulatory Impact -->
+      <div class="form-section">
+        <h3><span class="material-icons">gavel</span> Regulatory Impact</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>GxP Impact</label>
+            <div class="toggle-group">
+              <label class="toggle">
+                <input type="checkbox" formControlName="gxpImpact">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">This change impacts GxP systems</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Product Quality Impact *</label>
+            <select formControlName="productImpact">
+              <option value="direct">Direct Impact</option>
+              <option value="indirect">Indirect Impact</option>
+              <option value="none">No Impact</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Classification -->
+      <div class="form-section">
+        <h3><span class="material-icons">warning</span> Risk Classification</h3>
+        <div class="risk-grid">
+          <div class="risk-card">
+            <span class="material-icons risk-icon">health_and_safety</span>
+            <label>Patient Safety Risk</label>
+            <select formControlName="patientSafetyRisk">
+              <option *ngFor="let level of riskLevels" [value]="level">{{ level }}</option>
+            </select>
+          </div>
+          <div class="risk-card">
+            <span class="material-icons risk-icon">verified</span>
+            <label>Product Quality Risk</label>
+            <select formControlName="productQualityRisk">
+              <option *ngFor="let level of riskLevels" [value]="level">{{ level }}</option>
+            </select>
+          </div>
+          <div class="risk-card">
+            <span class="material-icons risk-icon">lock</span>
+            <label>Data Integrity Risk</label>
+            <select formControlName="dataIntegrityRisk">
+              <option *ngFor="let level of riskLevels" [value]="level">{{ level }}</option>
+            </select>
+          </div>
+          <div class="risk-card">
+            <span class="material-icons risk-icon">gavel</span>
+            <label>Regulatory Risk</label>
+            <select formControlName="regulatoryRisk">
+              <option *ngFor="let level of riskLevels" [value]="level">{{ level }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label>Risk Justification *</label>
+          <textarea formControlName="justification" rows="2" placeholder="Explain the risk classification..."></textarea>
+        </div>
+      </div>
+
+      <!-- AI Analysis Preview -->
+      <div class="ai-preview-card">
+        <div class="ai-preview-header">
+          <span class="material-icons">auto_awesome</span>
+          <h4>AI Will Generate</h4>
+        </div>
+        <div class="ai-preview-content">
+          <div class="preview-item">
+            <span class="material-icons">description</span>
+            <span>7 Compliance Documents</span>
+          </div>
+          <div class="preview-item">
+            <span class="material-icons">schedule</span>
+            <span>~2-3 minutes processing</span>
+          </div>
+          <div class="preview-item">
+            <span class="material-icons">smart_toy</span>
+            <span>7 AI Agents collaborating</span>
+          </div>
+          <div class="preview-item">
+            <span class="material-icons">verified</span>
+            <span>47 FDA requirements checked</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="navigateToScreen(1)">
+          <span class="material-icons">arrow_back</span>
+          Cancel
+        </button>
+        <button type="button" class="btn-primary btn-large" (click)="submitChangeRequest()" [disabled]="!changeForm.valid">
+          <span class="material-icons">rocket_launch</span>
+          Start AI Processing
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== SCREEN 3: AGENT ORCHESTRATION ==================== -->
+  <div *ngIf="currentScreen === 2" class="screen screen-orchestration">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">account_tree</span>
+        <div>
+          <h1>Agent Orchestration</h1>
+          <p>Watch AI agents collaborate in real-time</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat">
+          <span class="stat-value">{{ orchestrationPlan?.currentStep || 0 }}/{{ orchestrationPlan?.steps?.length || 7 }}</span>
+          <span class="stat-label">Steps</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ getActiveAgentsCount() }}</span>
+          <span class="stat-label">Active Agents</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orchestration-layout">
+      <!-- Workflow Visualization -->
+      <div class="workflow-panel">
+        <h3>Execution Pipeline</h3>
+        <div class="workflow-steps">
+          <div *ngFor="let step of orchestrationPlan?.steps; let i = index"
+            class="workflow-step"
+            [class.pending]="step.status === 'pending'"
+            [class.active]="step.status === 'in_progress'"
+            [class.complete]="step.status === 'complete'">
+            <div class="step-connector" *ngIf="i > 0"></div>
+            <div class="step-node">
+              <span class="material-icons" *ngIf="step.status === 'complete'">check_circle</span>
+              <span class="material-icons spinning" *ngIf="step.status === 'in_progress'">autorenew</span>
+              <span class="material-icons" *ngIf="step.status === 'pending'">radio_button_unchecked</span>
+            </div>
+            <div class="step-content">
+              <div class="step-agent">{{ step.agentName }}</div>
+              <div class="step-action">{{ step.action }}</div>
+              <div class="step-time" *ngIf="step.endTime">
+                {{ formatDuration(step.endTime.getTime() - (step.startTime?.getTime() || 0)) }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Cards -->
+      <div class="agents-panel">
+        <div class="panel-header-with-filters">
+          <h3>Agent Activity</h3>
+          <div class="activity-filters">
+            <button class="filter-btn"
+                    [class.active]="activityFilter === 'agents'"
+                    (click)="setActivityFilter('agents')">
+              <span class="material-icons">psychology</span>
+              Agents
+              <span class="filter-count">{{ agents.length }}</span>
+            </button>
+            <button class="filter-btn"
+                    [class.active]="activityFilter === 'tools'"
+                    (click)="setActivityFilter('tools')">
+              <span class="material-icons">build_circle</span>
+              Tools
+              <span class="filter-count">{{ totalToolCalls }}</span>
+            </button>
+            <button class="filter-btn"
+                    [class.active]="activityFilter === 'communications'"
+                    (click)="setActivityFilter('communications')">
+              <span class="material-icons">forum</span>
+              Communications
+              <span class="filter-count">{{ totalAgentCommunications }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Agents View -->
+        <div *ngIf="activityFilter === 'agents'" class="agents-list">
+          <div *ngFor="let agent of agents; trackBy: trackByAgentId"
+            class="agent-activity-card"
+            [class.idle]="agent.status === AgentStatus.IDLE"
+            [class.thinking]="agent.status === AgentStatus.THINKING"
+            [class.calling-tool]="agent.status === AgentStatus.CALLING_TOOL"
+            [class.generating]="agent.status === AgentStatus.GENERATING"
+            [class.complete]="agent.status === AgentStatus.COMPLETE"
+            (click)="selectAgent(agent)">
+            <div class="agent-header">
+              <div class="agent-avatar" [class.pulse]="agent.status === AgentStatus.THINKING || agent.status === AgentStatus.GENERATING">
+                <span class="material-icons">{{ agent.avatar }}</span>
+              </div>
+              <div class="agent-title">
+                <h4>{{ agent.name }}</h4>
+                <span class="model-tag">{{ agent.model }}</span>
+              </div>
+              <div class="agent-status">
+                <span class="status-indicator"></span>
+                <span class="status-text">{{ agent.status }}</span>
+              </div>
+            </div>
+
+            <div class="agent-task" *ngIf="agent.currentTask">
+              <span class="material-icons">{{ agent.status === AgentStatus.CALLING_TOOL ? 'build' : 'psychology' }}</span>
+              {{ agent.currentTask }}
+            </div>
+
+            <div class="agent-progress" *ngIf="agent.status !== AgentStatus.IDLE && agent.status !== AgentStatus.COMPLETE">
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="agent.progress"></div>
+              </div>
+            </div>
+
+            <div class="agent-metrics">
+              <div class="metric">
+                <span class="material-icons">token</span>
+                {{ formatNumber(agent.tokensUsed) }} tokens
+              </div>
+              <div class="metric" *ngIf="agent.latencyMs > 0">
+                <span class="material-icons">speed</span>
+                {{ agent.latencyMs }}ms
+              </div>
+              <div class="metric" *ngIf="agent.confidenceScore > 0">
+                <span class="material-icons">psychology</span>
+                {{ (agent.confidenceScore * 100).toFixed(1) }}%
+              </div>
+            </div>
+
+            <!-- Technical Config -->
+            <div class="agent-config">
+              <span class="config-item" title="Context Window"><span class="material-icons">memory</span> {{ formatNumber(agent.tokensLimit) }}</span>
+              <span class="config-item" title="Temperature"><span class="material-icons">thermostat</span> 0.3</span>
+              <span class="config-item" title="Max Output"><span class="material-icons">output</span> 4096</span>
+            </div>
+
+            <!-- Tool Activity -->
+            <div class="agent-tools-activity" *ngIf="agent.tools.length > 0">
+              <div *ngFor="let tool of agent.tools" class="tool-item" [class.active]="tool.isActive">
+                <span class="material-icons">{{ tool.icon }}</span>
+                <span class="tool-name">{{ tool.name }}</span>
+                <span class="tool-calls" *ngIf="tool.callCount > 0">{{ tool.callCount }}x</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tools View -->
+        <div *ngIf="activityFilter === 'tools'" class="tools-list">
+          <div *ngFor="let toolCall of toolCalls; let i = index" class="tool-call-card">
+            <div class="tool-call-header">
+              <div class="tool-info">
+                <span class="material-icons tool-icon">build_circle</span>
+                <div>
+                  <h4>{{ toolCall.toolName }}</h4>
+                  <span class="tool-type-badge">{{ toolCall.toolType }}</span>
+                </div>
+              </div>
+              <div class="tool-status">
+                <span class="status-badge"
+                      [class.success]="toolCall.status === 'success'"
+                      [class.error]="toolCall.status === 'error'"
+                      [class.running]="toolCall.status === 'running'"
+                      [class.pending]="toolCall.status === 'pending'">
+                  {{ toolCall.status }}
+                </span>
+              </div>
+            </div>
+
+            <div class="tool-call-details">
+              <div class="detail-section">
+                <div class="detail-label">
+                  <span class="material-icons">input</span>
+                  Input
+                </div>
+                <div class="detail-content">
+                  <code>{{ toolCall.input | json }}</code>
+                </div>
+              </div>
+
+              <div class="detail-section" *ngIf="toolCall.output">
+                <div class="detail-label">
+                  <span class="material-icons">output</span>
+                  Output
+                </div>
+                <div class="detail-content">
+                  <code>{{ toolCall.output | json }}</code>
+                </div>
+              </div>
+
+              <div class="detail-section" *ngIf="toolCall.error">
+                <div class="detail-label">
+                  <span class="material-icons">error</span>
+                  Error
+                </div>
+                <div class="detail-content error-content">
+                  <code>{{ toolCall.error }}</code>
+                </div>
+              </div>
+
+              <div class="tool-metrics">
+                <span class="metric-item">
+                  <span class="material-icons">schedule</span>
+                  {{ toolCall.durationMs }}ms
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="toolCalls.length === 0" class="empty-state">
+            <span class="material-icons">build_circle</span>
+            <p>No tool calls yet</p>
+            <span class="empty-hint">Tools will appear here as agents invoke them</span>
+          </div>
+        </div>
+
+        <!-- Communications View -->
+        <div *ngIf="activityFilter === 'communications'" class="communications-list">
+          <div *ngFor="let comm of agentCommunications; let i = index" class="communication-card">
+            <div class="comm-header">
+              <div class="comm-participants">
+                <div class="participant from-agent">
+                  <span class="material-icons">psychology</span>
+                  <span class="agent-name">{{ getAgentDisplayName(comm.fromAgentId) }}</span>
+                </div>
+                <span class="material-icons arrow">arrow_forward</span>
+                <div class="participant to-agent">
+                  <span class="material-icons">psychology</span>
+                  <span class="agent-name">{{ getAgentDisplayName(comm.toAgentId) }}</span>
+                </div>
+              </div>
+              <span class="comm-timestamp">{{ comm.timestamp | date:'short' }}</span>
+            </div>
+
+            <div class="comm-content">
+              <div class="comm-type">
+                <span class="material-icons">{{
+                  comm.messageType === 'request' ? 'help_outline' :
+                  comm.messageType === 'response' ? 'check_circle' :
+                  comm.messageType === 'handoff' ? 'swap_horiz' :
+                  'campaign'
+                }}</span>
+                <span class="type-label">{{ comm.messageType }}</span>
+              </div>
+              <div class="comm-message">{{ comm.content }}</div>
+              <div class="comm-context" *ngIf="comm.data">
+                <strong>Data:</strong>
+                <code>{{ comm.data | json }}</code>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="agentCommunications.length === 0" class="empty-state">
+            <span class="material-icons">forum</span>
+            <p>No agent communications yet</p>
+            <span class="empty-hint">Communications will appear as agents collaborate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Metrics Panel -->
+      <div class="tech-metrics-panel">
+        <h3>Technical Metrics</h3>
+        <div class="tech-grid">
+          <div class="tech-item">
+            <span class="tech-label">Total Context Used</span>
+            <code>24,847 / 128,000 tokens</code>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label">Embedding Calls</span>
+            <code>47 queries &#64; 3072 dims</code>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label">Vector Lookups</span>
+            <code>47 queries, top_k=5</code>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label">Cache Hit Rate</span>
+            <code>78.3% (Redis)</code>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label">Parallel Branches</span>
+            <code>2 (Regulatory + Risk)</code>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label">DAG Execution</span>
+            <code>7 nodes, 6 edges</code>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+      <h3>Processing Timeline</h3>
+      <div class="timeline">
+        <div *ngFor="let event of timeline" class="timeline-item" [class]="'status-' + event.status">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-time">{{ event.timestamp | date:'HH:mm:ss' }}</span>
+            <span class="timeline-event">{{ event.event }}</span>
+            <span class="timeline-details" *ngIf="event.details">{{ event.details }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AGENTIC INTELLIGENCE PANEL ==================== -->
+    <div class="agentic-section" *ngIf="showAgenticPanel">
+      <div class="section-header agentic-header">
+        <h2><span class="material-icons">psychology</span> Agentic Intelligence Dashboard</h2>
+        <span class="badge badge-ai">Industry 4.0 Features</span>
+        <button class="btn-icon" (click)="toggleAgenticPanel()">
+          <span class="material-icons">{{ showAgenticPanel ? 'expand_less' : 'expand_more' }}</span>
+        </button>
+      </div>
+
+      <!-- Agentic Metrics Summary -->
+      <div class="agentic-metrics-grid">
+        <div class="agentic-metric-card">
+          <span class="material-icons">forum</span>
+          <div class="metric-value">{{ agentCollaborations.length }}</div>
+          <div class="metric-label">Agent Collaborations</div>
+        </div>
+        <div class="agentic-metric-card">
+          <span class="material-icons">auto_awesome</span>
+          <div class="metric-value">{{ getAutoExecutedDecisions().length }}</div>
+          <div class="metric-label">Autonomous Decisions</div>
+        </div>
+        <div class="agentic-metric-card">
+          <span class="material-icons">healing</span>
+          <div class="metric-value">{{ getTotalSelfHealingActions() }}</div>
+          <div class="metric-label">Self-Healing Actions</div>
+        </div>
+        <div class="agentic-metric-card">
+          <span class="material-icons">hub</span>
+          <div class="metric-value" [class]="'status-' + getDigitalTwinSyncStatus()">{{ getDigitalTwinSyncStatus() | titlecase }}</div>
+          <div class="metric-label">Digital Twin Status</div>
+        </div>
+      </div>
+
+      <!-- Agent Collaboration Timeline -->
+      <div class="collaboration-panel">
+        <h3><span class="material-icons">forum</span> Agent-to-Agent Collaboration</h3>
+        <div class="collaboration-list">
+          <div *ngFor="let collab of agentCollaborations; trackBy: trackByCollabId"
+            class="collaboration-item"
+            [class.selected]="selectedCollaboration?.id === collab.id"
+            [class.consensus]="collab.consensusRequired"
+            (click)="selectCollaboration(collab)">
+            <div class="collab-icon">
+              <span class="material-icons">{{ getCollaborationIcon(collab.collaborationType) }}</span>
+            </div>
+            <div class="collab-content">
+              <div class="collab-header">
+                <span class="collab-type">{{ collab.collaborationType.replace('_', ' ') | titlecase }}</span>
+                <span class="collab-time">{{ collab.timestamp | date:'HH:mm:ss' }}</span>
+              </div>
+              <div class="collab-topic">{{ collab.topic }}</div>
+              <div class="collab-agents">
+                <span class="agent-chip initiator">{{ collab.initiatorAgentId.replace('agent-', '') | titlecase }}</span>
+                <span class="material-icons arrow">arrow_forward</span>
+                <span *ngFor="let target of collab.targetAgentIds" class="agent-chip target">{{ target.replace('agent-', '') | titlecase }}</span>
+              </div>
+              <div class="collab-outcome" *ngIf="collab.outcome">
+                <span class="material-icons">{{ collab.consensusReached ? 'check_circle' : 'info' }}</span>
+                {{ collab.outcome }}
+              </div>
+              <!-- Consensus Votes -->
+              <div class="consensus-votes" *ngIf="collab.votes && collab.votes.length > 0">
+                <div *ngFor="let vote of collab.votes" class="vote-item" [class]="'vote-' + vote.vote">
+                  <span class="vote-agent">{{ vote.agentName }}</span>
+                  <span class="vote-badge">{{ vote.vote | titlecase }}</span>
+                  <span class="vote-confidence">{{ (vote.confidence * 100).toFixed(0) }}%</span>
+                </div>
+              </div>
+            </div>
+            <div class="collab-confidence">
+              <div class="confidence-ring" [style.--confidence]="collab.sharedContext.confidence">
+                {{ (collab.sharedContext.confidence * 100).toFixed(0) }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autonomous Decisions Panel -->
+      <div class="decisions-panel">
+        <h3><span class="material-icons">auto_awesome</span> Autonomous Decision Making</h3>
+        <div class="decisions-grid">
+          <div *ngFor="let decision of autonomousDecisions; trackBy: trackByDecisionId"
+            class="decision-card"
+            [class.auto-executed]="decision.autoExecuted"
+            (click)="selectDecision(decision)">
+            <div class="decision-header">
+              <span class="material-icons decision-icon">{{ getDecisionIcon(decision.decisionType) }}</span>
+              <div class="decision-title">
+                <span class="decision-type">{{ decision.decisionType.replace('_', ' ') | titlecase }}</span>
+                <span class="decision-agent">{{ decision.agentName }}</span>
+              </div>
+              <span class="auto-badge" *ngIf="decision.autoExecuted">
+                <span class="material-icons">bolt</span>Auto
+              </span>
+            </div>
+            <div class="decision-description">{{ decision.description }}</div>
+            <div class="decision-options">
+              <div *ngFor="let opt of decision.options" class="option-item"
+                [class.selected]="opt.id === decision.selectedOption">
+                <span class="option-label">{{ opt.label }}</span>
+                <div class="option-bar">
+                  <div class="option-fill" [style.width.%]="opt.confidence * 100"></div>
+                </div>
+                <span class="option-confidence">{{ (opt.confidence * 100).toFixed(0) }}%</span>
+              </div>
+            </div>
+            <div class="decision-reasoning">
+              <span class="material-icons">psychology</span>
+              {{ decision.reasoning }}
+            </div>
+            <div class="decision-result" *ngIf="decision.executionResult">
+              <span class="material-icons">check_circle</span>
+              {{ decision.executionResult }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Self-Healing Actions Panel -->
+      <div class="self-healing-panel">
+        <h3><span class="material-icons">healing</span> Self-Healing Actions</h3>
+        <div class="healing-list">
+          <div *ngFor="let action of selfHealingActions; trackBy: trackByHealingId"
+            class="healing-item"
+            [class]="'status-' + action.status">
+            <div class="healing-icon">
+              <span class="material-icons">{{ getSelfHealingIcon(action.triggerType) }}</span>
+            </div>
+            <div class="healing-content">
+              <div class="healing-header">
+                <span class="healing-trigger">{{ action.triggerType.replace('_', ' ') | titlecase }}</span>
+                <span class="healing-status" [class]="'badge-' + action.status">{{ action.status | titlecase }}</span>
+              </div>
+              <div class="healing-description">{{ action.description }}</div>
+              <div class="healing-issue">
+                <span class="issue-label">Issue:</span>
+                <span class="issue-severity" [class]="'severity-' + action.detectedIssue.severity.toLowerCase()">{{ action.detectedIssue.severity }}</span>
+                <span class="issue-details">{{ action.detectedIssue.details }}</span>
+              </div>
+              <div class="healing-fix">
+                <span class="fix-type" [class]="'type-' + action.proposedFix.type">{{ action.proposedFix.type | titlecase }}</span>
+                <span class="fix-description">{{ action.proposedFix.description }}</span>
+                <span class="fix-probability">{{ (action.proposedFix.successProbability * 100).toFixed(0) }}% success rate</span>
+              </div>
+              <div class="healing-verification" *ngIf="action.verificationResult">
+                <span class="material-icons">{{ action.verificationResult.success ? 'verified' : 'error' }}</span>
+                {{ action.verificationResult.details }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Digital Twin Real-time Panel -->
+      <div class="digital-twin-panel" *ngIf="digitalTwinState">
+        <h3><span class="material-icons">3d_rotation</span> Digital Twin - Real-time Sync</h3>
+        <div class="twin-header">
+          <div class="twin-info">
+            <span class="twin-equipment">{{ digitalTwinState.equipmentName }}</span>
+            <span class="twin-id">{{ digitalTwinState.equipmentId }}</span>
+          </div>
+          <div class="twin-status" [class]="'status-' + digitalTwinState.twinStatus">
+            <span class="status-dot"></span>
+            {{ digitalTwinState.twinStatus | titlecase }}
+            <span class="sync-latency">{{ digitalTwinState.syncLatency }}ms</span>
+          </div>
+        </div>
+        <div class="twin-metrics-grid">
+          <div *ngFor="let metric of digitalTwinState.realTimeMetrics" class="twin-metric"
+            [class]="'metric-' + metric.status">
+            <div class="metric-header">
+              <span class="metric-name">{{ metric.name }}</span>
+              <span class="metric-trend" [class]="'trend-' + metric.trend">
+                <span class="material-icons">{{ metric.trend === 'increasing' ? 'trending_up' : metric.trend === 'decreasing' ? 'trending_down' : 'trending_flat' }}</span>
+              </span>
+            </div>
+            <div class="metric-value-display">
+              <span class="value">{{ metric.value }}</span>
+              <span class="unit">{{ metric.unit }}</span>
+            </div>
+            <div class="metric-range">
+              <div class="range-bar">
+                <div class="range-fill" [style.width.%]="((metric.value - metric.normalRange.min) / (metric.normalRange.max - metric.normalRange.min)) * 100"></div>
+                <div class="range-marker" [style.left.%]="((metric.value - metric.normalRange.min) / (metric.normalRange.max - metric.normalRange.min)) * 100"></div>
+              </div>
+              <div class="range-labels">
+                <span>{{ metric.normalRange.min }}</span>
+                <span>{{ metric.normalRange.max }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="twin-predictions" *ngIf="digitalTwinState.predictedState">
+          <h4>Predictions ({{ digitalTwinState.predictedState.timeHorizon }})</h4>
+          <div class="predictions-list">
+            <div *ngFor="let pred of digitalTwinState.predictedState.predictions" class="prediction-item"
+              [class]="'risk-' + pred.riskLevel.toLowerCase()">
+              <span class="pred-metric">{{ pred.metric }}</span>
+              <span class="pred-values">{{ pred.currentValue }} → {{ pred.predictedValue }}</span>
+              <span class="pred-confidence">{{ (pred.confidence * 100).toFixed(0) }}% confidence</span>
+              <span class="pred-recommendation">{{ pred.recommendation }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anomaly Detection Panel -->
+      <div class="anomaly-panel" *ngIf="anomalyDetections.length > 0">
+        <h3><span class="material-icons">warning</span> Anomaly Detection</h3>
+        <div class="anomaly-list">
+          <div *ngFor="let anomaly of anomalyDetections; trackBy: trackByAnomalyId"
+            class="anomaly-item"
+            [class]="'severity-' + anomaly.severity.toLowerCase()"
+            (click)="selectAnomaly(anomaly)">
+            <div class="anomaly-icon">
+              <span class="material-icons">{{ getAnomalyIcon(anomaly.anomalyType) }}</span>
+            </div>
+            <div class="anomaly-content">
+              <div class="anomaly-header">
+                <span class="anomaly-type">{{ anomaly.anomalyType.replace('_', ' ') | titlecase }}</span>
+                <span class="anomaly-severity">{{ anomaly.severity }}</span>
+                <span class="anomaly-confidence">{{ (anomaly.confidence * 100).toFixed(0) }}% confidence</span>
+              </div>
+              <div class="anomaly-description">{{ anomaly.description }}</div>
+              <div class="anomaly-source">Source: {{ anomaly.source }}</div>
+              <div class="anomaly-parameters">
+                <div *ngFor="let param of anomaly.affectedParameters" class="param-item">
+                  <span class="param-name">{{ param.name }}</span>
+                  <span class="param-deviation">{{ param.expectedValue }} → {{ param.actualValue }} ({{ param.deviationPercent.toFixed(1) }}%)</span>
+                </div>
+              </div>
+              <div class="anomaly-root-cause" *ngIf="anomaly.rootCauseAnalysis">
+                <span class="material-icons">search</span>
+                <span class="root-cause">{{ anomaly.rootCauseAnalysis.primaryCause }}</span>
+              </div>
+              <div class="anomaly-actions">
+                <div *ngFor="let action of anomaly.recommendedActions" class="action-item" [class]="'priority-' + action.priority">
+                  <span class="action-priority">P{{ action.priority }}</span>
+                  <span class="action-text">{{ action.action }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-actions">
+      <button class="btn-secondary" (click)="stopProcessing()" *ngIf="isProcessing">
+        <span class="material-icons">stop</span>
+        Stop Processing
+      </button>
+      <button class="btn-primary" (click)="nextScreen()" *ngIf="!isProcessing">
+        <span class="material-icons">arrow_forward</span>
+        Continue to RAG View
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 3: RAG KNOWLEDGE RETRIEVAL ==================== -->
+  <div *ngIf="currentScreen === 3" class="screen screen-rag">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">manage_search</span>
+        <div>
+          <h1>Knowledge Retrieval (RAG)</h1>
+          <p>See how AI retrieves regulatory knowledge using vector embeddings</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rag-layout">
+      <!-- RAG Queries -->
+      <div class="rag-queries-panel">
+        <h3><span class="material-icons">search</span> Semantic Queries</h3>
+        <div *ngFor="let query of ragQueries" class="rag-query-card">
+          <div class="query-header">
+            <span class="material-icons">psychology</span>
+            <div class="query-meta">
+              <span class="query-agent">{{ query.agentId }}</span>
+              <span class="query-time">{{ query.timestamp | date:'HH:mm:ss' }}</span>
+            </div>
+          </div>
+          <div class="query-text">"{{ query.query }}"</div>
+          <div class="query-stats">
+            <span class="stat"><span class="material-icons">storage</span> {{ query.vectorStore }}</span>
+            <span class="stat"><span class="material-icons">memory</span> {{ query.embeddingModel }}</span>
+            <span class="stat"><span class="material-icons">speed</span> {{ query.processingTimeMs }}ms</span>
+            <span class="stat"><span class="material-icons">description</span> {{ query.totalResults }} results</span>
+          </div>
+
+          <div class="retrieved-docs">
+            <h4>Top Retrieved Documents</h4>
+            <div *ngFor="let doc of query.retrievedDocuments" class="retrieved-doc">
+              <div class="doc-header">
+                <span class="doc-title">{{ doc.title }}</span>
+                <span class="relevance-score">{{ (doc.relevanceScore * 100).toFixed(1) }}% match</span>
+              </div>
+              <div class="doc-source">{{ doc.source }} • {{ doc.metadata.section }}</div>
+              <div class="doc-content">{{ doc.content }}</div>
+              <div class="doc-highlights">
+                <span *ngFor="let h of doc.highlights" class="highlight">{{ h }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Knowledge Graph Visualization -->
+      <div class="knowledge-graph-panel">
+        <h3><span class="material-icons">hub</span> Knowledge Graph</h3>
+        <div class="graph-container">
+          <div class="graph-nodes">
+            <div *ngFor="let node of knowledgeGraph"
+              class="graph-node"
+              [class]="'node-' + node.type"
+              [style.opacity]="0.5 + node.relevanceScore * 0.5">
+              <span class="node-label">{{ node.label }}</span>
+              <span class="node-type">{{ node.type }}</span>
+            </div>
+          </div>
+          <div class="graph-legend">
+            <span class="legend-item"><span class="dot regulation"></span> Regulation</span>
+            <span class="legend-item"><span class="dot requirement"></span> Requirement</span>
+            <span class="legend-item"><span class="dot equipment"></span> Equipment</span>
+            <span class="legend-item"><span class="dot document"></span> Document</span>
+          </div>
+        </div>
+
+        <!-- RAG Architecture Diagram -->
+        <div class="rag-architecture">
+          <h4>RAG Pipeline Architecture</h4>
+          <div class="architecture-flow">
+            <div class="arch-step">
+              <span class="material-icons">edit_note</span>
+              <span>Query</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-step">
+              <span class="material-icons">memory</span>
+              <span>Embed</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-step">
+              <span class="material-icons">storage</span>
+              <span>Vector DB</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-step">
+              <span class="material-icons">sort</span>
+              <span>Rerank</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-step">
+              <span class="material-icons">smart_toy</span>
+              <span>LLM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical RAG Configuration -->
+        <div class="rag-tech-config">
+          <h4>Technical Configuration</h4>
+          <div class="config-grid">
+            <div class="config-section">
+              <h5>Embedding</h5>
+              <div class="config-row">
+                <span class="config-label">Model:</span>
+                <code>text-embedding-3-large</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Dimensions:</span>
+                <code>3072</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Normalization:</span>
+                <code>L2</code>
+              </div>
+            </div>
+            <div class="config-section">
+              <h5>Chunking</h5>
+              <div class="config-row">
+                <span class="config-label">Strategy:</span>
+                <code>Recursive</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Size:</span>
+                <code>512 tokens</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Overlap:</span>
+                <code>128 tokens (25%)</code>
+              </div>
+            </div>
+            <div class="config-section">
+              <h5>Retrieval</h5>
+              <div class="config-row">
+                <span class="config-label">Search:</span>
+                <code>Hybrid (BM25 + Semantic)</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Top-K:</span>
+                <code>5</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Threshold:</span>
+                <code>0.75</code>
+              </div>
+            </div>
+            <div class="config-section">
+              <h5>Reranking</h5>
+              <div class="config-row">
+                <span class="config-label">Model:</span>
+                <code>Cohere rerank-v3</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">Final Top-K:</span>
+                <code>3</code>
+              </div>
+              <div class="config-row">
+                <span class="config-label">MMR:</span>
+                <code>λ=0.7</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Index Stats -->
+        <div class="index-stats">
+          <h4>Vector Index Statistics</h4>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-number">847,293</span>
+              <span class="stat-desc">Total Vectors</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-number">23</span>
+              <span class="stat-desc">Namespaces</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-number">2.6GB</span>
+              <span class="stat-desc">Index Size</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-number">45ms</span>
+              <span class="stat-desc">Avg Query Time</span>
+            </div>
+          </div>
+          <div class="namespace-list">
+            <span class="namespace-tag">fda-regulations (142K)</span>
+            <span class="namespace-tag">eu-gmp (89K)</span>
+            <span class="namespace-tag">ich-guidelines (67K)</span>
+            <span class="namespace-tag">ispe-gamp (45K)</span>
+            <span class="namespace-tag">company-sops (234K)</span>
+            <span class="namespace-tag">historical-changes (270K)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-actions">
+      <button class="btn-secondary" (click)="previousScreen()">
+        <span class="material-icons">arrow_back</span>
+        Back
+      </button>
+      <button class="btn-primary" (click)="nextScreen()">
+        <span class="material-icons">arrow_forward</span>
+        View Generated Documents
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 4: DOCUMENT GENERATION ==================== -->
+  <div *ngIf="currentScreen === 4" class="screen screen-documents">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">auto_awesome</span>
+        <div>
+          <h1>Generated Documents</h1>
+          <p>AI-generated compliance documentation package</p>
+        </div>
+      </div>
+      <button class="btn-secondary" (click)="downloadAllDocuments()">
+        <span class="material-icons">download</span>
+        Download All (ZIP)
+      </button>
+    </div>
+
+    <div class="documents-layout">
+      <!-- Document List -->
+      <div class="documents-list-panel">
+        <h3>Document Package ({{ documents.length }} files)</h3>
+        <div class="documents-list">
+          <div *ngFor="let doc of documents; trackBy: trackByDocId"
+            class="document-item"
+            [class.selected]="selectedDocument?.id === doc.id"
+            (click)="selectDocument(doc)">
+            <div class="doc-icon">
+              <span class="material-icons">description</span>
+            </div>
+            <div class="doc-info">
+              <div class="doc-name">{{ doc.name }}</div>
+              <div class="doc-meta">
+                <span>{{ doc.pageCount }} pages</span>
+                <span>{{ doc.wordCount }} words</span>
+              </div>
+            </div>
+            <div class="doc-score">
+              <div class="score-circle" [style.--score]="doc.complianceScore">
+                {{ doc.complianceScore }}%
+              </div>
+            </div>
+            <button class="btn-icon" (click)="downloadDocument(doc); $event.stopPropagation()">
+              <span class="material-icons">download</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Document Stats -->
+        <div class="documents-stats">
+          <div class="stat">
+            <span class="stat-value">{{ documents.length }}</span>
+            <span class="stat-label">Documents</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ getTotalPages() }}</span>
+            <span class="stat-label">Total Pages</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ getAverageDocComplianceScore() }}%</span>
+            <span class="stat-label">Avg Score</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Preview -->
+      <div class="document-preview-panel" *ngIf="selectedDocument">
+        <div class="preview-header">
+          <h3>{{ selectedDocument.name }}</h3>
+          <div class="preview-actions">
+            <button class="btn-icon" title="Download" (click)="downloadDocument(selectedDocument)"><span class="material-icons">download</span></button>
+          </div>
+        </div>
+
+        <div class="preview-meta">
+          <span class="meta-item">
+            <span class="material-icons">description</span>
+            {{ selectedDocument.type }}
+          </span>
+          <span class="meta-item">
+            <span class="material-icons">person</span>
+            Generated by AI
+          </span>
+          <span class="meta-item">
+            <span class="material-icons">schedule</span>
+            {{ selectedDocument.createdAt | date:'short' }}
+          </span>
+          <span class="meta-item">
+            <span class="material-icons">fingerprint</span>
+            {{ selectedDocument.hash.substring(0, 16) }}...
+          </span>
+        </div>
+
+        <div class="preview-content">
+          <div class="document-page">
+            <div class="page-header">
+              <h2>{{ selectedDocument.name }}</h2>
+              <div class="page-meta">
+                <span>Document ID: {{ selectedDocument.id }}</span>
+                <span>Version: {{ selectedDocument.version }}</span>
+              </div>
+            </div>
+
+            <div *ngFor="let section of selectedDocument.sections" class="document-section">
+              <h3>{{ section.order }}. {{ section.title }}</h3>
+              <p>{{ section.content }}</p>
+              <div class="section-refs" *ngIf="section.sourceReferences.length > 0">
+                <span class="ref-label">References:</span>
+                <span *ngFor="let ref of section.sourceReferences" class="ref-tag">{{ ref }}</span>
+              </div>
+            </div>
+
+            <div class="page-footer">
+              <span>Generated by AI Compliance Agent</span>
+              <span>Hash: {{ selectedDocument.hash }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-actions">
+      <button class="btn-secondary" (click)="previousScreen()">
+        <span class="material-icons">arrow_back</span>
+        Back
+      </button>
+      <button class="btn-primary" (click)="nextScreen()">
+        <span class="material-icons">arrow_forward</span>
+        Compliance Verification
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 5: COMPLIANCE CHECK ==================== -->
+  <div *ngIf="currentScreen === 5" class="screen screen-compliance">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">verified</span>
+        <div>
+          <h1>Compliance Verification</h1>
+          <p>Automated validation against FDA 21 CFR Part 11 & regulatory requirements</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="compliance-layout">
+      <!-- Compliance Score -->
+      <div class="compliance-score-panel">
+        <div class="score-gauge">
+          <svg viewBox="0 0 200 200" class="gauge-svg">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="20"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#059669" stroke-width="20"
+              [attr.stroke-dasharray]="502.4"
+              [attr.stroke-dashoffset]="502.4 - (502.4 * getComplianceScore() / 100)"
+              transform="rotate(-90 100 100)"/>
+          </svg>
+          <div class="score-value">
+            <span class="score-number">{{ getComplianceScore() }}</span>
+            <span class="score-unit">%</span>
+          </div>
+        </div>
+
+        <div class="score-breakdown">
+          <div class="breakdown-item">
+            <span class="breakdown-label">Compliant</span>
+            <span class="breakdown-value success">{{ getCompliantCount() }}</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Needs Review</span>
+            <span class="breakdown-value warning">{{ getNeedsReviewCount() }}</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Non-Compliant</span>
+            <span class="breakdown-value danger">{{ getNonCompliantCount() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Checklist -->
+      <div class="compliance-checks-panel">
+        <h3>Regulatory Requirements</h3>
+        <div class="checks-list">
+          <div *ngFor="let check of complianceChecks; trackBy: trackByCheckId"
+            class="check-item"
+            [class.compliant]="check.status === ComplianceStatus.COMPLIANT"
+            [class.needs-review]="check.status === ComplianceStatus.NEEDS_REVIEW"
+            [class.non-compliant]="check.status === ComplianceStatus.NON_COMPLIANT">
+            <div class="check-status">
+              <span class="material-icons" *ngIf="check.status === ComplianceStatus.COMPLIANT">check_circle</span>
+              <span class="material-icons" *ngIf="check.status === ComplianceStatus.NEEDS_REVIEW">warning</span>
+              <span class="material-icons" *ngIf="check.status === ComplianceStatus.NON_COMPLIANT">cancel</span>
+            </div>
+            <div class="check-content">
+              <div class="check-header">
+                <span class="check-regulation">{{ check.regulationName }} {{ check.section }}</span>
+                <span class="check-risk" [style.color]="getRiskColor(check.riskLevel)">{{ check.riskLevel }} Risk</span>
+              </div>
+              <div class="check-requirement">{{ check.requirement }}</div>
+              <div class="check-evidence" *ngIf="check.evidence.length > 0">
+                <span class="evidence-label">Evidence:</span>
+                <span *ngFor="let e of check.evidence" class="evidence-item">{{ e }}</span>
+              </div>
+              <div class="check-findings" *ngIf="check.findings.length > 0">
+                <span class="findings-label">Finding:</span>
+                <span class="finding-text">{{ check.findings[0] }}</span>
+                <button *ngIf="check.autoFixAvailable" class="btn-small btn-warning" (click)="autoFixIssue(check)">
+                  <span class="material-icons">auto_fix_high</span>
+                  Auto-Fix
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Assessment -->
+      <div class="risk-assessment-panel" *ngIf="riskAssessment">
+        <h3>FMEA Risk Assessment</h3>
+        <div class="risk-summary">
+          <div class="risk-overall">
+            <span class="risk-label">Overall Risk</span>
+            <span class="risk-level" [style.background]="getRiskColor(riskAssessment.overallRisk)">{{ riskAssessment.overallRisk }}</span>
+          </div>
+          <div class="risk-score">
+            <span class="score-value">{{ riskAssessment.riskScore }}</span>
+            <span class="score-label">Risk Score</span>
+          </div>
+        </div>
+
+        <div class="failure-modes">
+          <h4>Top Failure Modes</h4>
+          <div *ngFor="let fm of riskAssessment.fmeaAnalysis.failureModes.slice(0, 4)" class="failure-mode">
+            <div class="fm-header">
+              <span class="fm-description">{{ fm.description }}</span>
+              <span class="fm-rpn" [style.background]="getRiskColor(fm.riskLevel)">RPN: {{ fm.rpn }}</span>
+            </div>
+            <div class="fm-scores">
+              <span>S:{{ fm.severity }}</span>
+              <span>O:{{ fm.occurrence }}</span>
+              <span>D:{{ fm.detection }}</span>
+            </div>
+            <div class="fm-mitigation">{{ fm.mitigation }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-actions">
+      <button class="btn-secondary" (click)="previousScreen()">
+        <span class="material-icons">arrow_back</span>
+        Back
+      </button>
+      <button class="btn-primary" (click)="nextScreen()">
+        <span class="material-icons">arrow_forward</span>
+        Proceed to Approval
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 6: HUMAN REVIEW & E-SIGNATURE ==================== -->
+  <div *ngIf="currentScreen === 6" class="screen screen-approval">
+    <div class="screen-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">rate_review</span>
+        <div>
+          <h1>Human Review & Approval</h1>
+          <p>21 CFR Part 11 compliant electronic signature workflow</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="approval-layout">
+      <!-- Approval Workflow -->
+      <div class="approval-workflow-panel" *ngIf="approvalWorkflow">
+        <h3>Approval Workflow</h3>
+        <div class="approval-steps">
+          <div *ngFor="let step of approvalWorkflow.steps; let i = index"
+            class="approval-step"
+            [class.approved]="step.status === 'approved'"
+            [class.current]="i === approvalWorkflow.currentStepIndex"
+            [class.pending]="step.status === 'pending'">
+            <div class="step-connector" *ngIf="i > 0"></div>
+            <div class="step-circle">
+              <span class="material-icons" *ngIf="step.status === 'approved'">check</span>
+              <span class="material-icons" *ngIf="i === approvalWorkflow.currentStepIndex && step.status !== 'approved'">edit</span>
+              <span *ngIf="step.status === 'pending' && i !== approvalWorkflow.currentStepIndex">{{ i + 1 }}</span>
+            </div>
+            <div class="step-info">
+              <div class="step-name">{{ step.approverName }}</div>
+              <div class="step-role">{{ step.approverRole }}</div>
+              <div class="step-status">
+                <span class="status-badge" [class]="'status-' + step.status">{{ step.status }}</span>
+              </div>
+              <div class="step-time" *ngIf="step.completedAt">
+                {{ step.completedAt | date:'MMM d, y HH:mm' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E-Signature Form -->
+      <div class="signature-panel" *ngIf="approvalWorkflow && approvalWorkflow.currentStepIndex < approvalWorkflow.steps.length">
+        <h3>Electronic Signature (21 CFR Part 11)</h3>
+        <div class="signature-info">
+          <div class="info-icon"><span class="material-icons">info</span></div>
+          <p>Your electronic signature confirms that you have reviewed all documentation and approve this change. This signature is legally binding and will be recorded in the audit trail.</p>
+        </div>
+
+        <div class="current-approver">
+          <div class="approver-avatar">
+            <span class="material-icons">account_circle</span>
+          </div>
+          <div class="approver-details">
+            <div class="approver-name">{{ approvalWorkflow.steps[approvalWorkflow.currentStepIndex].approverName }}</div>
+            <div class="approver-role">{{ approvalWorkflow.steps[approvalWorkflow.currentStepIndex].approverRole }}</div>
+            <div class="approver-email">{{ approvalWorkflow.steps[approvalWorkflow.currentStepIndex].approverEmail }}</div>
+          </div>
+        </div>
+
+        <form class="signature-form">
+          <div class="form-group">
+            <label><span class="material-icons">lock</span> Password *</label>
+            <input type="password" [(ngModel)]="signaturePassword" name="password" placeholder="Enter your password" autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label><span class="material-icons">smartphone</span> MFA Code *</label>
+            <input type="text" [(ngModel)]="signatureMfaCode" name="mfaCode" placeholder="6-digit code from authenticator" maxlength="6">
+            <span class="hint">SMS sent to ***-***-4567</span>
+          </div>
+          <div class="form-group">
+            <label><span class="material-icons">comment</span> Comments (Optional)</label>
+            <textarea [(ngModel)]="signatureComment" name="comment" rows="2" placeholder="Add approval comments..."></textarea>
+          </div>
+
+          <div class="signature-meaning">
+            <span class="material-icons">verified_user</span>
+            <p><strong>Signature Meaning:</strong> "I have reviewed and approve this document"</p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary">
+              <span class="material-icons">close</span>
+              Reject
+            </button>
+            <button type="button" class="btn-success" (click)="signAndApprove()" [disabled]="!signaturePassword || !signatureMfaCode">
+              <span class="material-icons">verified</span>
+              Sign & Approve
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Audit Trail -->
+      <div class="audit-trail-panel">
+        <h3><span class="material-icons">history</span> Immutable Audit Trail</h3>
+        <div class="audit-info">
+          <span class="material-icons">link</span>
+          <span>Blockchain-style hash chain ensures tamper-proof records</span>
+        </div>
+        <div class="audit-list">
+          <div *ngFor="let entry of auditTrail"
+            class="audit-entry"
+            [class.expanded]="expandedAuditEntry === entry.id"
+            (click)="toggleAuditEntry(entry.id)">
+            <div class="entry-main">
+              <div class="entry-icon">
+                <span class="material-icons">{{ entry.category === 'approval' ? 'verified' : entry.category === 'agent' ? 'smart_toy' : 'history' }}</span>
+              </div>
+              <div class="entry-content">
+                <div class="entry-action">{{ entry.action }}</div>
+                <div class="entry-details">{{ entry.details }}</div>
+                <div class="entry-meta">
+                  <span>{{ entry.userName }}</span>
+                  <span>{{ entry.timestamp | date:'MMM d, HH:mm:ss' }}</span>
+                </div>
+              </div>
+              <div class="entry-verified" *ngIf="entry.verified">
+                <span class="material-icons">verified</span>
+              </div>
+            </div>
+            <div class="entry-expanded" *ngIf="expandedAuditEntry === entry.id">
+              <div class="hash-info">
+                <div class="hash-row">
+                  <span class="hash-label">Entry Hash:</span>
+                  <code>{{ entry.entryHash.substring(0, 32) }}...</code>
+                </div>
+                <div class="hash-row">
+                  <span class="hash-label">Previous Hash:</span>
+                  <code>{{ entry.previousHash.substring(0, 32) }}...</code>
+                </div>
+                <div class="hash-row">
+                  <span class="hash-label">IP Address:</span>
+                  <code>{{ entry.ipAddress }}</code>
+                </div>
+                <div class="hash-row">
+                  <span class="hash-label">Session ID:</span>
+                  <code>{{ entry.sessionId }}</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-actions">
+      <button class="btn-secondary" (click)="previousScreen()">
+        <span class="material-icons">arrow_back</span>
+        Back
+      </button>
+      <button class="btn-primary" (click)="nextScreen()">
+        <span class="material-icons">arrow_forward</span>
+        View Results
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 7: RESULTS & METRICS ==================== -->
+  <div *ngIf="currentScreen === 7" class="screen screen-results">
+    <div class="screen-header success-header">
+      <div class="header-content">
+        <span class="material-icons header-icon">celebration</span>
+        <div>
+          <h1>Documentation Complete!</h1>
+          <p>All compliance documents generated, validated, and approved</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprehensive Process Summary -->
+    <div class="process-summary-section">
+      <h2><span class="material-icons">summarize</span> Complete Process Summary</h2>
+
+      <!-- Executive Summary -->
+      <div class="executive-summary-card">
+        <h3>What We Accomplished</h3>
+        <p class="summary-text">
+          Successfully generated comprehensive compliance documentation for equipment change <strong>{{ changeRequest?.id || 'CHG-2025-042' }}</strong>
+          affecting <strong>{{ changeRequest?.equipmentName || 'Production Line Controller' }}</strong>.
+          Through intelligent orchestration of seven specialized AI agents, we transformed a 60-80 hour manual documentation
+          process into a streamlined 2-3 hour AI-assisted workflow, achieving 96% time savings while maintaining 100%
+          regulatory compliance across FDA 21 CFR Part 11, EU GMP Annex 11, and ISO 13485 standards.
+        </p>
+        <p class="summary-text">
+          The system autonomously analyzed the proposed change, assessed risks across multiple dimensions, retrieved
+          relevant regulatory requirements from our knowledge base, generated validation protocols and test plans,
+          verified compliance, and prepared a complete documentation package ready for quality review and implementation.
+        </p>
+      </div>
+
+      <!-- Key Achievements Grid -->
+      <div class="achievements-grid">
+        <div class="achievement-card">
+          <span class="material-icons achievement-icon success">verified_user</span>
+          <h4>100% Compliance</h4>
+          <p>All regulatory requirements met across FDA, EU GMP, and ISO standards</p>
+        </div>
+        <div class="achievement-card">
+          <span class="material-icons achievement-icon success">speed</span>
+          <h4>96% Time Reduction</h4>
+          <p>From 60-80 hours to 2-3 hours of documentation time</p>
+        </div>
+        <div class="achievement-card">
+          <span class="material-icons achievement-icon success">psychology</span>
+          <h4>7 AI Agents Deployed</h4>
+          <p>Specialized agents working in parallel for maximum efficiency</p>
+        </div>
+        <div class="achievement-card">
+          <span class="material-icons achievement-icon success">build_circle</span>
+          <h4>{{ totalToolCalls }} Tools Invoked</h4>
+          <p>Regulatory search, risk analysis, template generation, compliance verification</p>
+        </div>
+      </div>
+
+      <!-- Agents Involved Section -->
+      <div class="agents-involved-panel">
+        <h3><span class="material-icons">groups</span> AI Agents Involved & Their Contributions</h3>
+        <div class="agents-detail-grid">
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">account_tree</span>
+              <h4>Documentation Orchestrator</h4>
+              <span class="agent-badge">Master Coordinator</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Master coordinator managing the entire documentation workflow through DAG-based task orchestration</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Analyzed change request and determined documentation requirements</li>
+                <li>Created execution plan with 6 parallel and sequential phases</li>
+                <li>Coordinated handoffs between 7 specialized agents</li>
+                <li>Monitored progress and resolved 2 agent conflicts through consensus</li>
+                <li>Ensured all regulatory checklists were completed</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Decisions Made:</strong> 12</span>
+              <span><strong>Collaborations:</strong> 24</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">analytics</span>
+              <h4>Change Analysis Agent</h4>
+              <span class="agent-badge">Risk Assessor</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Comprehensive analysis of proposed changes including technical, regulatory, and business impact assessment</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Analyzed equipment change specifications and configuration diffs</li>
+                <li>Performed multi-dimensional risk assessment (patient safety, product quality, data integrity, regulatory)</li>
+                <li>Calculated risk score: 6.2/10 (Medium Risk)</li>
+                <li>Identified 3 potential failure modes requiring mitigation</li>
+                <li>Recommended enhanced validation with partial requalification</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Tool Calls:</strong> 3</span>
+              <span><strong>Risk Score:</strong> 6.2/10</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">library_books</span>
+              <h4>Regulatory Intelligence Agent</h4>
+              <span class="agent-badge">RAG Expert</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Retrieve and synthesize relevant regulatory requirements using RAG technology from comprehensive knowledge base</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Performed 8 vector searches across regulatory knowledge base</li>
+                <li>Retrieved 47 relevant regulatory sections from FDA 21 CFR Part 11, EU GMP Annex 11, ISO 13485</li>
+                <li>Identified required documentation elements: IQ, OQ, PQ protocols</li>
+                <li>Confirmed dual approval signature requirements</li>
+                <li>Established 10-year retention period requirement</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Queries:</strong> 8</span>
+              <span><strong>Documents Retrieved:</strong> 47</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">description</span>
+              <h4>Documentation Specialist Agent</h4>
+              <span class="agent-badge">Content Generator</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Generate comprehensive validation protocols, test plans, and compliance documents using regulatory-approved templates</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Generated 4 complete documents: Validation Protocol, IQ Plan, OQ Plan, PQ Plan</li>
+                <li>Created 87 pages of regulatory-compliant documentation</li>
+                <li>Developed 28 test cases with 35 acceptance criteria</li>
+                <li>Built traceability matrix linking all requirements to tests</li>
+                <li>Incorporated risk mitigation strategies for 3 identified failure modes</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Documents:</strong> 4</span>
+              <span><strong>Pages:</strong> 87</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">shield</span>
+              <h4>Risk Assessment Agent</h4>
+              <span class="agent-badge">FMEA Specialist</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Conduct detailed Failure Mode and Effects Analysis (FMEA) and develop comprehensive risk mitigation strategies</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Performed FMEA analysis identifying 3 failure modes</li>
+                <li>Calculated Risk Priority Numbers (RPN) for each failure mode</li>
+                <li>Developed mitigation strategies reducing residual risk by 78%</li>
+                <li>Created contingency plans including rollback procedures</li>
+                <li>Recommended monitoring parameters for ongoing risk management</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Failure Modes:</strong> 3</span>
+              <span><strong>Risk Reduction:</strong> 78%</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">fact_check</span>
+              <h4>Compliance Verification Agent</h4>
+              <span class="agent-badge">Quality Controller</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Verify all documentation meets regulatory requirements and identify any gaps or inconsistencies</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Performed 247 compliance checks across FDA 21 CFR Part 11, EU GMP Annex 11, ISO 13485</li>
+                <li>Achieved 100% compliance score after addressing 3 minor gaps</li>
+                <li>Verified traceability matrix completeness (100% coverage)</li>
+                <li>Validated electronic signature compliance</li>
+                <li>Confirmed all required sections present and complete</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Checks:</strong> 247</span>
+              <span><strong>Compliance:</strong> 100%</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+
+          <div class="agent-detail-card">
+            <div class="agent-detail-header">
+              <span class="material-icons agent-detail-icon">rate_review</span>
+              <h4>Quality Review Agent</h4>
+              <span class="agent-badge">Final Reviewer</span>
+            </div>
+            <p class="agent-purpose"><strong>Purpose:</strong> Conduct final quality review ensuring documentation meets organizational standards and is ready for approval</p>
+            <div class="agent-tasks">
+              <strong>Tasks Performed:</strong>
+              <ul>
+                <li>Reviewed complete documentation package (4 documents, 87 pages)</li>
+                <li>Verified consistency across all documents</li>
+                <li>Confirmed alignment with organizational quality standards</li>
+                <li>Validated technical accuracy and completeness</li>
+                <li>Approved package for implementation with quality score 9.8/10</li>
+              </ul>
+            </div>
+            <div class="agent-metrics-row">
+              <span><strong>Review Time:</strong> 142 min</span>
+              <span><strong>Quality:</strong> 9.8/10</span>
+              <span><strong>Status:</strong> <span class="status-success">Complete</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tools & Tasks Section -->
+      <div class="tools-tasks-panel">
+        <h3><span class="material-icons">build_circle</span> Tools Invoked & Tasks Executed</h3>
+        <div class="tools-timeline">
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">1</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>FDA 21 CFR Part 11 Regulatory Search</h4>
+                <span class="tool-badge">regulatory_search</span>
+                <span class="tool-duration">2,847ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Search regulatory database for validation requirements applicable to production system changes</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Query for validation requirements; Regulations: FDA 21 CFR Part 11, EU GMP Annex 11</p>
+                <p><strong>Output:</strong> Retrieved 12 relevant regulatory sections with 94% relevance score</p>
+                <p><strong>Impact:</strong> Ensured all required validation elements were included in documentation</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">2</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Historical Template Retrieval</h4>
+                <span class="tool-badge">document_retrieval</span>
+                <span class="tool-duration">1,523ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Retrieve previously approved validation protocol templates for similar equipment changes</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Equipment: PLC-LINE-03; Change type: parameter_modification; Similarity threshold: 0.85</p>
+                <p><strong>Output:</strong> Found 8 similar templates with average similarity 0.87; Selected VP-2024-087 (92% match)</p>
+                <p><strong>Impact:</strong> Accelerated document generation using proven, audit-ready templates</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">3</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Multi-Factor Risk Assessment</h4>
+                <span class="tool-badge">risk_calculator</span>
+                <span class="tool-duration">892ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Calculate comprehensive risk score across patient safety, product quality, data integrity, and regulatory dimensions</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> GxP impact: true; Product impact: direct; Historical data: 24 similar changes, 1 failure</p>
+                <p><strong>Output:</strong> Overall risk score 6.2/10 (MEDIUM); Patient safety: 5.5, Product quality: 6.8, Data integrity: 3.2, Regulatory: 7.1</p>
+                <p><strong>Impact:</strong> Determined enhanced validation with partial requalification required</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">4</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Validation Protocol Generation</h4>
+                <span class="tool-badge">template_engine</span>
+                <span class="tool-duration">4,521ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Generate comprehensive validation protocol from template with change-specific details</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Template: VP-2024-087; Equipment: PLC-LINE-03; Risk level: MEDIUM; Regulatory context: FDA, ISO</p>
+                <p><strong>Output:</strong> Generated VP-2025-001 with 15 sections, 42 pages, 28 test cases, 35 acceptance criteria</p>
+                <p><strong>Impact:</strong> Created complete validation protocol in minutes vs. 40+ hours manually</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">5</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Multi-Regulatory Compliance Validation</h4>
+                <span class="tool-badge">compliance_checker</span>
+                <span class="tool-duration">3,248ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Verify documentation meets all applicable regulatory standards through comprehensive compliance checks</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Documents: VP-2025-001, IQ-2025-001, OQ-2025-001; Regulations: FDA, EU GMP, ISO; Check depth: comprehensive</p>
+                <p><strong>Output:</strong> Overall 98.5% compliance; FDA: 100%, EU GMP: 97% (2 minor issues), ISO: 98.5% (1 minor issue); 0 critical issues</p>
+                <p><strong>Impact:</strong> Identified and resolved 3 minor gaps before quality review, achieving 100% final compliance</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">6</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Electronic Signature Compliance Check</h4>
+                <span class="tool-badge">signature_validator</span>
+                <span class="tool-duration">412ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Validate electronic signature implementation meets FDA 21 CFR Part 11 requirements</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Signature type: electronic; Auth method: password+MFA; User: ENG-0047; Document: VP-2025-001</p>
+                <p><strong>Output:</strong> Valid ✓ 21 CFR Part 11 Compliant ✓ All checks passed: unique identity, authentication, timestamp, intent, non-repudiation</p>
+                <p><strong>Impact:</strong> Ensured signature capture mechanism meets regulatory requirements</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">7</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Comprehensive Audit Trail Generation</h4>
+                <span class="tool-badge">audit_logger</span>
+                <span class="tool-duration">234ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Create immutable, blockchain-verified audit trail for all documentation activities</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Event: document_approval; Document: VP-2025-001; Actor: QA Manager Sarah Chen; Action: approve_with_comments</p>
+                <p><strong>Output:</strong> Created audit entry AUD-2025-00842 with SHA-256 hash, blockchain verification, immutable record</p>
+                <p><strong>Impact:</strong> Established complete audit trail meeting FDA 21 CFR Part 11.10(e) requirements</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">8</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>HACCP Standards Search</h4>
+                <span class="tool-badge">regulatory_search</span>
+                <span class="tool-duration">1,876ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Search HACCP and ISO 22000 standards for critical control points in mixing operations</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Query for critical control points; Standards: HACCP, ISO 22000; Industry: food_pharmaceutical</p>
+                <p><strong>Output:</strong> Retrieved 7 relevant sections including HACCP Principle 2 and ISO 22000:2018 CCP requirements (89% relevance)</p>
+                <p><strong>Impact:</strong> Ensured mixing speed change properly addressed CCP considerations</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">9</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Failure Mode Database Query</h4>
+                <span class="tool-badge">document_retrieval</span>
+                <span class="tool-duration">2,134ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Query historical failure mode database to identify known issues with mixing system speed changes</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Equipment: mixing_system; Parameter: speed; Historical years: 5</p>
+                <p><strong>Output:</strong> Found 12 historical incidents: Motor overcurrent (3x, low severity), Speed sensor drift (7x, medium severity), Mechanical imbalance (2x, high severity); MTBF: 18,240 hours</p>
+                <p><strong>Impact:</strong> Informed risk assessment and mitigation strategy development</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-execution-item">
+            <div class="tool-timeline-marker">10</div>
+            <div class="tool-execution-content">
+              <div class="tool-execution-header">
+                <h4>Traceability Matrix Validation</h4>
+                <span class="tool-badge">compliance_checker</span>
+                <span class="tool-duration">1,456ms</span>
+              </div>
+              <p class="tool-purpose"><strong>Purpose:</strong> Validate complete bidirectional traceability between requirements and test cases</p>
+              <div class="tool-details">
+                <p><strong>Input:</strong> Requirements doc: URD-2025-001; Validation docs: VP, IQ, OQ, PQ; Check bidirectional: true</p>
+                <p><strong>Output:</strong> Total requirements: 47; Traced: 47 (100%); Orphaned tests: 0; Missing tests: 0; Bidirectional complete ✓</p>
+                <p><strong>Impact:</strong> Confirmed 100% traceability meeting ISO 13485 and FDA requirements</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Milestones -->
+      <div class="milestones-panel">
+        <h3><span class="material-icons">emoji_events</span> Key Milestones Achieved</h3>
+        <div class="milestones-grid">
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Change Request Analyzed</h4>
+            <p>Comprehensive technical, regulatory, and business impact analysis completed</p>
+            <span class="milestone-time">Phase 1 • 3 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Risk Assessment Completed</h4>
+            <p>Multi-dimensional risk score calculated: 6.2/10 (Medium Risk) with FMEA analysis</p>
+            <span class="milestone-time">Phase 2 • 2 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Regulatory Requirements Retrieved</h4>
+            <p>47 relevant regulatory sections retrieved from FDA, EU GMP, and ISO standards</p>
+            <span class="milestone-time">Phase 2 • 4 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Documentation Generated</h4>
+            <p>4 complete validation documents (87 pages) generated using approved templates</p>
+            <span class="milestone-time">Phase 3 • 8 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Compliance Verified</h4>
+            <p>100% compliance achieved across all regulatory requirements (247 checks)</p>
+            <span class="milestone-time">Phase 4 • 5 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Quality Review Approved</h4>
+            <p>Final quality review completed with 9.8/10 quality score</p>
+            <span class="milestone-time">Phase 5 • 142 minutes</span>
+          </div>
+          <div class="milestone-card completed">
+            <span class="material-icons milestone-icon">task_alt</span>
+            <h4>Package Ready for Implementation</h4>
+            <p>Complete documentation package approved and ready for implementation</p>
+            <span class="milestone-time">Phase 6 • Complete</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow Timeline -->
+      <div class="workflow-summary-panel">
+        <h3><span class="material-icons">timeline</span> Workflow Execution Timeline</h3>
+        <div class="workflow-phases-summary">
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">1</div>
+            <div class="phase-summary-content">
+              <h4>Change Detection & Ingestion</h4>
+              <p class="phase-duration">Automatic • Real-time</p>
+              <p>Change detected automatically from version control system. Change request ingested with full configuration diffs and metadata.</p>
+            </div>
+          </div>
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">2</div>
+            <div class="phase-summary-content">
+              <h4>Parallel Analysis Phase</h4>
+              <p class="phase-duration">5 minutes • Parallel Execution</p>
+              <p>Three agents worked in parallel: Change Analyzer performed risk assessment, Regulatory Intelligence retrieved requirements, Risk Assessor conducted FMEA analysis.</p>
+            </div>
+          </div>
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">3</div>
+            <div class="phase-summary-content">
+              <h4>Documentation Generation</h4>
+              <p class="phase-duration">8 minutes • Sequential</p>
+              <p>Documentation Specialist generated 4 complete documents (VP, IQ, OQ, PQ) using regulatory-approved templates and risk mitigation strategies.</p>
+            </div>
+          </div>
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">4</div>
+            <div class="phase-summary-content">
+              <h4>Compliance Verification</h4>
+              <p class="phase-duration">5 minutes • Sequential</p>
+              <p>Compliance Verifier performed 247 checks achieving 98.5% compliance, identified 3 minor gaps, Documentation Specialist addressed gaps achieving 100% compliance.</p>
+            </div>
+          </div>
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">5</div>
+            <div class="phase-summary-content">
+              <h4>Quality Review</h4>
+              <p class="phase-duration">142 minutes • Human-in-the-Loop</p>
+              <p>Quality Review Agent conducted final review ensuring organizational standards. Quality Manager Sarah Chen approved package with 9.8/10 quality score.</p>
+            </div>
+          </div>
+          <div class="phase-summary-item">
+            <div class="phase-number-badge">6</div>
+            <div class="phase-summary-content">
+              <h4>Package Finalization</h4>
+              <p class="phase-duration">2 minutes • Automatic</p>
+              <p>Complete audit trail generated, electronic signatures captured, documentation package exported in multiple formats (PDF, XLSX, XML, JSON, ZIP) ready for implementation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Summary -->
+    <div class="success-summary">
+      <div class="summary-card">
+        <span class="material-icons">description</span>
+        <div class="summary-value">{{ documents.length }}</div>
+        <div class="summary-label">Documents Generated</div>
+      </div>
+      <div class="summary-card">
+        <span class="material-icons">pages</span>
+        <div class="summary-value">{{ getTotalPages() }}</div>
+        <div class="summary-label">Total Pages</div>
+      </div>
+      <div class="summary-card">
+        <span class="material-icons">verified</span>
+        <div class="summary-value">{{ getComplianceScore() }}%</div>
+        <div class="summary-label">Compliance Score</div>
+      </div>
+      <div class="summary-card">
+        <span class="material-icons">schedule</span>
+        <div class="summary-value">18.5m</div>
+        <div class="summary-label">Processing Time</div>
+      </div>
+    </div>
+
+    <!-- ROI Metrics -->
+    <div class="roi-section">
+      <h2><span class="material-icons">trending_up</span> ROI & Business Impact</h2>
+      <div class="roi-grid">
+        <div class="roi-card">
+          <div class="roi-header">
+            <span class="material-icons">schedule</span>
+            <span>Time Saved</span>
+          </div>
+          <div class="roi-comparison">
+            <div class="before">
+              <span class="label">Manual Process</span>
+              <span class="value">40+ hours</span>
+            </div>
+            <span class="material-icons arrow">arrow_forward</span>
+            <div class="after">
+              <span class="label">AI Agent</span>
+              <span class="value">18.5 min</span>
+            </div>
+          </div>
+          <div class="roi-savings">129x faster</div>
+        </div>
+
+        <div class="roi-card">
+          <div class="roi-header">
+            <span class="material-icons">attach_money</span>
+            <span>Cost Savings</span>
+          </div>
+          <div class="roi-comparison">
+            <div class="before">
+              <span class="label">Manual Cost</span>
+              <span class="value">$6,000</span>
+            </div>
+            <span class="material-icons arrow">arrow_forward</span>
+            <div class="after">
+              <span class="label">AI Cost</span>
+              <span class="value">$0.47</span>
+            </div>
+          </div>
+          <div class="roi-savings">$5,999.53 saved per change</div>
+        </div>
+
+        <div class="roi-card">
+          <div class="roi-header">
+            <span class="material-icons">bug_report</span>
+            <span>Quality Improvement</span>
+          </div>
+          <div class="roi-comparison">
+            <div class="before">
+              <span class="label">Manual Errors</span>
+              <span class="value">12%</span>
+            </div>
+            <span class="material-icons arrow">arrow_forward</span>
+            <div class="after">
+              <span class="label">AI Errors</span>
+              <span class="value">&lt;1%</span>
+            </div>
+          </div>
+          <div class="roi-savings">92% error reduction</div>
+        </div>
+
+        <div class="roi-card">
+          <div class="roi-header">
+            <span class="material-icons">gavel</span>
+            <span>Audit Readiness</span>
+          </div>
+          <div class="roi-comparison">
+            <div class="before">
+              <span class="label">Before AI</span>
+              <span class="value">28 findings/yr</span>
+            </div>
+            <span class="material-icons arrow">arrow_forward</span>
+            <div class="after">
+              <span class="label">After AI</span>
+              <span class="value">4 findings/yr</span>
+            </div>
+          </div>
+          <div class="roi-savings">86% reduction in audit findings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Metrics -->
+    <div class="ai-metrics-section">
+      <h2><span class="material-icons">smart_toy</span> AI Processing Metrics</h2>
+      <div class="ai-metrics-grid">
+        <div class="ai-metric">
+          <span class="metric-label">Total Tokens</span>
+          <span class="metric-value">{{ formatNumber(metrics?.totalTokensUsed || 12847) }}</span>
+        </div>
+        <div class="ai-metric">
+          <span class="metric-label">LLM Cost</span>
+          <span class="metric-value">${{ ((metrics?.totalTokensUsed || 12847) * 0.00003).toFixed(2) }}</span>
+        </div>
+        <div class="ai-metric">
+          <span class="metric-label">Agents Used</span>
+          <span class="metric-value">{{ agents.length }}</span>
+        </div>
+        <div class="ai-metric">
+          <span class="metric-label">Tool Calls</span>
+          <span class="metric-value">{{ getTotalToolCalls() }}</span>
+        </div>
+        <div class="ai-metric">
+          <span class="metric-label">RAG Queries</span>
+          <span class="metric-value">{{ ragQueries.length }}</span>
+        </div>
+        <div class="ai-metric">
+          <span class="metric-label">Avg Confidence</span>
+          <span class="metric-value">{{ getAverageConfidence() }}%</span>
+        </div>
+      </div>
+
+      <!-- Detailed Token Breakdown -->
+      <div class="token-breakdown">
+        <h3>Token Breakdown by Agent</h3>
+        <div class="breakdown-table">
+          <div class="breakdown-header">
+            <span>Agent</span>
+            <span>Model</span>
+            <span>Input Tokens</span>
+            <span>Output Tokens</span>
+            <span>Cost</span>
+          </div>
+          <div *ngFor="let agent of agents" class="breakdown-row">
+            <span class="agent-name">{{ agent.name }}</span>
+            <span class="model"><code>{{ agent.model }}</code></span>
+            <span class="tokens">{{ (agent.tokensUsed * 0.7) | number:'1.0-0' }}</span>
+            <span class="tokens">{{ (agent.tokensUsed * 0.3) | number:'1.0-0' }}</span>
+            <span class="cost">${{ (agent.tokensUsed * 0.00002).toFixed(3) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latency Breakdown -->
+      <div class="latency-breakdown">
+        <h3>Latency Percentiles</h3>
+        <div class="latency-grid">
+          <div class="latency-item">
+            <span class="percentile">p50</span>
+            <span class="value">127ms</span>
+          </div>
+          <div class="latency-item">
+            <span class="percentile">p75</span>
+            <span class="value">234ms</span>
+          </div>
+          <div class="latency-item">
+            <span class="percentile">p90</span>
+            <span class="value">412ms</span>
+          </div>
+          <div class="latency-item">
+            <span class="percentile">p95</span>
+            <span class="value">567ms</span>
+          </div>
+          <div class="latency-item">
+            <span class="percentile">p99</span>
+            <span class="value">892ms</span>
+          </div>
+          <div class="latency-item">
+            <span class="percentile">max</span>
+            <span class="value">1.2s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- API Call Statistics -->
+      <div class="api-stats">
+        <h3>API Call Statistics</h3>
+        <div class="api-grid">
+          <div class="api-item">
+            <span class="api-name">Claude API</span>
+            <span class="api-calls">14 calls</span>
+            <span class="api-tokens">8,234 tokens</span>
+            <span class="api-cost">$0.25</span>
+          </div>
+          <div class="api-item">
+            <span class="api-name">OpenAI API</span>
+            <span class="api-calls">8 calls</span>
+            <span class="api-tokens">4,613 tokens</span>
+            <span class="api-cost">$0.14</span>
+          </div>
+          <div class="api-item">
+            <span class="api-name">Embeddings</span>
+            <span class="api-calls">47 calls</span>
+            <span class="api-tokens">23,450 tokens</span>
+            <span class="api-cost">$0.05</span>
+          </div>
+          <div class="api-item">
+            <span class="api-name">Reranker</span>
+            <span class="api-calls">12 calls</span>
+            <span class="api-tokens">-</span>
+            <span class="api-cost">$0.02</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output Package -->
+    <div class="output-section">
+      <h2><span class="material-icons">folder_zip</span> Output Package</h2>
+      <div class="output-files">
+        <div *ngFor="let doc of documents" class="output-file">
+          <span class="material-icons">description</span>
+          <div class="file-info">
+            <span class="file-name">{{ doc.name }}</span>
+            <span class="file-meta">{{ doc.pageCount }} pages • {{ doc.type }}</span>
+          </div>
+          <span class="file-score">{{ doc.complianceScore }}%</span>
+          <button class="btn-icon" (click)="downloadDocument(doc)">
+            <span class="material-icons">download</span>
+          </button>
+        </div>
+      </div>
+      <div class="output-actions">
+        <button class="btn-primary btn-large" (click)="downloadAllDocuments()">
+          <span class="material-icons">download</span>
+          Download Complete Package (ZIP)
+        </button>
+        <button class="btn-secondary" (click)="exportReport()">
+          <span class="material-icons">summarize</span>
+          Export Analytics Report
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ENHANCED AGENTIC RESULTS ==================== -->
+    <div class="enhanced-results-section" *ngIf="enhancedResults">
+      <h2><span class="material-icons">psychology</span> Agentic Intelligence Summary</h2>
+
+      <!-- Agentic Execution Summary -->
+      <div class="agentic-summary-grid">
+        <div class="agentic-summary-card">
+          <span class="material-icons">forum</span>
+          <div class="summary-value">{{ enhancedResults.collaborationMetrics.totalCollaborations }}</div>
+          <div class="summary-label">Agent Collaborations</div>
+          <div class="summary-detail">{{ enhancedResults.collaborationMetrics.consensusDecisions }} consensus decisions</div>
+        </div>
+        <div class="agentic-summary-card">
+          <span class="material-icons">auto_awesome</span>
+          <div class="summary-value">{{ enhancedResults.executionSummary.autonomousDecisionsMade }}</div>
+          <div class="summary-label">Autonomous Decisions</div>
+          <div class="summary-detail">{{ getAutoExecutedDecisions().length }} auto-executed</div>
+        </div>
+        <div class="agentic-summary-card">
+          <span class="material-icons">healing</span>
+          <div class="summary-value">{{ enhancedResults.executionSummary.selfHealingActionsExecuted }}</div>
+          <div class="summary-label">Self-Healing Actions</div>
+          <div class="summary-detail">All issues resolved</div>
+        </div>
+        <div class="agentic-summary-card">
+          <span class="material-icons">psychology</span>
+          <div class="summary-value">{{ enhancedResults.executionSummary.humanInterventionsRequired }}</div>
+          <div class="summary-label">Human Interventions</div>
+          <div class="summary-detail">Minimal oversight required</div>
+        </div>
+      </div>
+
+      <!-- Predictive Insights -->
+      <div class="predictive-insights-panel">
+        <h3><span class="material-icons">lightbulb</span> Predictive Insights</h3>
+        <div class="insights-grid">
+          <div *ngFor="let insight of predictiveInsights; trackBy: trackByInsightId"
+            class="insight-card"
+            [class]="'severity-' + insight.impact.severity.toLowerCase()">
+            <div class="insight-header">
+              <span class="material-icons insight-icon">{{ getInsightIcon(insight.insightType) }}</span>
+              <div class="insight-title">
+                <span class="insight-type">{{ insight.insightType.replace('_', ' ') | titlecase }}</span>
+                <span class="insight-confidence">{{ (insight.confidence * 100).toFixed(0) }}% confidence</span>
+              </div>
+              <span class="insight-timeframe">{{ insight.timeframe }}</span>
+            </div>
+            <div class="insight-main">
+              <h4>{{ insight.title }}</h4>
+              <p>{{ insight.description }}</p>
+            </div>
+            <div class="insight-impact">
+              <div class="impact-item">
+                <span class="impact-label">Likelihood</span>
+                <div class="impact-bar">
+                  <div class="impact-fill" [style.width.%]="insight.impact.likelihood * 100"></div>
+                </div>
+                <span class="impact-value">{{ (insight.impact.likelihood * 100).toFixed(0) }}%</span>
+              </div>
+              <div class="impact-item">
+                <span class="impact-label">Severity</span>
+                <span class="impact-severity" [class]="'severity-' + insight.impact.severity.toLowerCase()">{{ insight.impact.severity }}</span>
+              </div>
+              <div class="impact-item" *ngIf="insight.impact.costEstimate !== 0">
+                <span class="impact-label">Est. Impact</span>
+                <span class="impact-cost" [class.positive]="insight.impact.costEstimate < 0">
+                  {{ insight.impact.costEstimate < 0 ? '-' : '+' }}{{ formatCurrency(Math.abs(insight.impact.costEstimate)) }}
+                </span>
+              </div>
+            </div>
+            <div class="insight-recommendations">
+              <h5>Recommendations</h5>
+              <ul>
+                <li *ngFor="let rec of insight.recommendations">{{ rec }}</li>
+              </ul>
+            </div>
+            <div class="insight-regulations" *ngIf="insight.relatedRegulations.length > 0">
+              <span *ngFor="let reg of insight.relatedRegulations" class="reg-tag">{{ reg }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Performance Details -->
+      <div class="agent-performance-panel">
+        <h3><span class="material-icons">speed</span> Agent Performance Analysis</h3>
+        <div class="performance-table">
+          <div class="performance-header">
+            <span>Agent</span>
+            <span>Tasks</span>
+            <span>Avg Response</span>
+            <span>Confidence</span>
+            <span>Collaborations</span>
+            <span>Decisions</span>
+            <span>Cost</span>
+          </div>
+          <div *ngFor="let perf of enhancedResults.agentPerformanceMetrics" class="performance-row">
+            <span class="agent-name">{{ perf.agentName }}</span>
+            <span class="tasks">{{ perf.tasksCompleted }}</span>
+            <span class="response">{{ perf.avgResponseTime.toFixed(0) }}ms</span>
+            <span class="confidence">{{ (perf.confidenceAvg * 100).toFixed(1) }}%</span>
+            <span class="collabs">{{ perf.collaborations }}</span>
+            <span class="decisions">{{ perf.decisionsInfluenced }}</span>
+            <span class="cost">${{ perf.costContribution.toFixed(3) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collaboration Efficiency Metrics -->
+      <div class="collaboration-metrics-panel">
+        <h3><span class="material-icons">groups</span> Collaboration Efficiency</h3>
+        <div class="collab-metrics-grid">
+          <div class="collab-metric">
+            <div class="metric-circle" [style.--value]="enhancedResults.collaborationMetrics.collaborationEfficiency">
+              <span>{{ enhancedResults.collaborationMetrics.collaborationEfficiency.toFixed(1) }}%</span>
+            </div>
+            <span class="metric-label">Efficiency Score</span>
+          </div>
+          <div class="collab-metric">
+            <div class="metric-value">{{ enhancedResults.collaborationMetrics.avgConsensusTime }}ms</div>
+            <span class="metric-label">Avg Consensus Time</span>
+          </div>
+          <div class="collab-metric">
+            <div class="metric-value">{{ enhancedResults.collaborationMetrics.knowledgeShares }}</div>
+            <span class="metric-label">Knowledge Shares</span>
+          </div>
+          <div class="collab-metric">
+            <div class="metric-value">{{ enhancedResults.collaborationMetrics.conflictsResolved }}</div>
+            <span class="metric-label">Conflicts Resolved</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Environmental Compliance -->
+      <div class="environmental-panel" *ngIf="environmentalData.length > 0">
+        <h3><span class="material-icons">eco</span> Environmental Compliance Status</h3>
+        <div *ngFor="let env of environmentalData" class="env-zone">
+          <div class="zone-header">
+            <span class="zone-name">{{ env.zoneName }}</span>
+            <span class="zone-class">{{ env.zoneClassification }}</span>
+            <span class="zone-status" [class]="'status-' + env.complianceStatus">{{ env.complianceStatus | titlecase }}</span>
+          </div>
+          <div class="env-params-grid">
+            <div *ngFor="let param of env.parameters" class="env-param" [class]="'status-' + param.status">
+              <span class="param-name">{{ param.name }}</span>
+              <span class="param-value">{{ param.value }} {{ param.unit }}</span>
+              <span class="param-spec">{{ param.specification.min }} - {{ param.specification.max }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Package Section -->
+    <div class="export-package-section" *ngIf="enhancedResults?.outputPackage as outputPackage">
+      <h2><span class="material-icons">inventory_2</span> Complete Output Package</h2>
+      <div class="export-formats-grid">
+        <div *ngFor="let format of outputPackage.exportFormats"
+          class="export-format-card"
+          [class.generated]="format.generated">
+          <span class="material-icons format-icon">
+            {{ format.format === 'pdf' ? 'picture_as_pdf' :
+               format.format === 'xlsx' ? 'table_chart' :
+               format.format === 'xml' ? 'code' :
+               format.format === 'json' ? 'data_object' :
+               format.format === 'zip' ? 'folder_zip' : 'description' }}
+          </span>
+          <div class="format-info">
+            <span class="format-name">{{ format.name }}</span>
+            <span class="format-size">{{ formatFileSize(format.size) }}</span>
+          </div>
+          <button class="btn-download" [disabled]="!format.generated" (click)="downloadExportFormat(format)">
+            <span class="material-icons">download</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="next-steps-section">
+      <h2>What's Next?</h2>
+      <div class="next-steps-grid">
+        <div class="next-step-card" (click)="resetScenario()">
+          <span class="material-icons">add_circle</span>
+          <h4>New Change Request</h4>
+          <p>Process another equipment change</p>
+        </div>
+        <div class="next-step-card" (click)="navigateToScreen(1)">
+          <span class="material-icons">hub</span>
+          <h4>Command Center</h4>
+          <p>Return to main dashboard</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Demo Data Modal -->
+  <div *ngIf="showDemoDataModal" class="modal-overlay" (click)="closeDemoDataModal()">
+    <div class="modal-container demo-data-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="material-icons">dataset</span>
+          <h2>Load Demo Data</h2>
+        </div>
+        <button class="modal-close" (click)="closeDemoDataModal()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Outcome Filter Buttons -->
+        <div class="outcome-filter-buttons">
+          <button class="filter-outcome-btn"
+                  [class.active]="selectedOutcomeFilter === 'all'"
+                  (click)="setOutcomeFilter('all')">
+            <span class="material-icons">view_list</span>
+            All
+            <span class="filter-badge">{{ getScenarioCountByOutcome('all') }}</span>
+          </button>
+          <button class="filter-outcome-btn approved-btn"
+                  [class.active]="selectedOutcomeFilter === 'Approved'"
+                  (click)="setOutcomeFilter('Approved')">
+            <span class="material-icons">check_circle</span>
+            Approved
+            <span class="filter-badge">{{ getScenarioCountByOutcome('Approved') }}</span>
+          </button>
+          <button class="filter-outcome-btn rejected-btn"
+                  [class.active]="selectedOutcomeFilter === 'Rejected'"
+                  (click)="setOutcomeFilter('Rejected')">
+            <span class="material-icons">cancel</span>
+            Rejected
+            <span class="filter-badge">{{ getScenarioCountByOutcome('Rejected') }}</span>
+          </button>
+          <button class="filter-outcome-btn mixed-btn"
+                  [class.active]="selectedOutcomeFilter === 'Mixed'"
+                  (click)="setOutcomeFilter('Mixed')">
+            <span class="material-icons">change_circle</span>
+            Mixed
+            <span class="filter-badge">{{ getScenarioCountByOutcome('Mixed') }}</span>
+          </button>
+          <button class="filter-outcome-btn review-btn"
+                  [class.active]="selectedOutcomeFilter === 'Human Review'"
+                  (click)="setOutcomeFilter('Human Review')">
+            <span class="material-icons">rate_review</span>
+            Human Review
+            <span class="filter-badge">{{ getScenarioCountByOutcome('Human Review') }}</span>
+          </button>
+        </div>
+
+        <div class="demo-scenarios-list">
+          <div *ngFor="let scenario of filteredDemoScenarios"
+               class="demo-scenario-card"
+               (click)="loadDemoData(scenario)">
+            <div class="scenario-content">
+              <div class="scenario-header">
+                <h3>{{ scenario.name }}</h3>
+                <span class="scenario-status" [class]="scenario.statusClass">
+                  {{ scenario.status }}
+                </span>
+              </div>
+              <p class="scenario-description">{{ scenario.description }}</p>
+              <div class="scenario-meta">
+                <span class="meta-item">
+                  <span class="material-icons">settings</span>
+                  {{ scenario.data.equipmentId }}
+                </span>
+                <span class="meta-item">
+                  <span class="material-icons">label</span>
+                  {{ scenario.data.changeType }}
+                </span>
+                <span class="meta-item" [class.priority-high]="scenario.data.priority === 'high' || scenario.data.priority === 'critical'"
+                                       [class.priority-medium]="scenario.data.priority === 'medium'"
+                                       [class.priority-low]="scenario.data.priority === 'low'">
+                  <span class="material-icons">flag</span>
+                  {{ scenario.data.priority | titlecase }} Priority
+                </span>
+              </div>
+            </div>
+            <div class="scenario-action">
+              <span class="material-icons">arrow_forward</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

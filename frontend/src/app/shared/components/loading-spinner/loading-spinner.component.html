@@ -1,0 +1,12 @@
+<div class="loading-spinner" *ngIf="isLoading">
+  <div class="spinner-container">
+    <div class="spinner"></div>
+    <div class="loading-text" *ngIf="message">{{ message }}</div>
+    <div class="loading-progress" *ngIf="showProgress">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress"></div>
+      </div>
+      <div class="progress-text">{{ progress }}%</div>
+    </div>
+  </div>
+</div>

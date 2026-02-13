@@ -1,0 +1,179 @@
+/* ============================================================================
+   Nexgile-Versionmind - Local Font Definitions
+   ============================================================================
+   All fonts are loaded locally to eliminate CDN dependencies
+   No external network requests required for font loading
+   ============================================================================ */
+
+/* ============================================================================
+   IBM Plex Sans - Primary Font Family
+   ============================================================================
+   Weights: 300 (Light), 400 (Regular), 500 (Medium), 600 (SemiBold), 700 (Bold)
+   Used as the primary font throughout the application
+   ============================================================================ */
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./ibm-plex-sans/IBMPlexSans-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./ibm-plex-sans/IBMPlexSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./ibm-plex-sans/IBMPlexSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./ibm-plex-sans/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./ibm-plex-sans/IBMPlexSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================================
+   Material Icons - Icon Fonts
+   ============================================================================
+   Provides Material Design icons for the UI
+   Includes both Regular and Outlined variants
+   ============================================================================ */
+
+@font-face {
+  font-family: 'Material Icons';
+  src: url('./material-icons/MaterialIcons-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+}
+
+@font-face {
+  font-family: 'Material Icons Outlined';
+  src: url('./material-icons/MaterialIconsOutlined-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+.material-icons-outlined {
+  font-family: 'Material Icons Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+}
+
+/* ============================================================================
+   Font Awesome 6.5.0 - Icon Fonts
+   ============================================================================
+   Provides Font Awesome icons for enhanced UI elements
+   Includes Solid, Regular, and Brands variants
+   ============================================================================ */
+
+@font-face {
+  font-family: 'Font Awesome 6 Free';
+  src: url('./fontawesome/fa-solid-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Font Awesome 6 Free';
+  src: url('./fontawesome/fa-regular-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Font Awesome 6 Brands';
+  src: url('./fontawesome/fa-brands-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Font Awesome Base Classes */
+.fa,
+.fas,
+.far,
+.fab {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  text-rendering: auto;
+}
+
+.fas {
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+}
+
+.far {
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 400;
+}
+
+.fab {
+  font-family: 'Font Awesome 6 Brands';
+  font-weight: 400;
+}
+
+/* ============================================================================
+   Font Loading Performance
+   ============================================================================
+   font-display: swap ensures text is always visible during font loading
+   font-display: block for icon fonts prevents flash of unstyled icons
+   ============================================================================ */

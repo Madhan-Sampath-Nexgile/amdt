@@ -1,0 +1,783 @@
+<!-- Results Dashboard - Multi-View Output Screen -->
+<div class="results-container" *ngIf="output">
+  <!-- Success Banner -->
+  <div class="success-banner" [ngClass]="getOutcomeClass(output.summary.outcome)">
+    <div class="banner-icon">
+      <span class="material-icons">{{ output.summary.outcome === 'SUCCESS' ? 'celebration' : 'warning' }}</span>
+    </div>
+    <div class="banner-content">
+      <h1>{{ output.summary.title }}</h1>
+      <p>AI-powered crisis recovery completed successfully in {{ formatTime(output.technicalDetails.performanceMetrics.totalDuration / 60000) }}</p>
+    </div>
+    <div class="banner-actions">
+      <button class="export-btn" (click)="downloadArtifact(output.artifacts[0])">
+        <span class="material-icons">download</span>
+        Export Report
+      </button>
+      <button class="restart-btn" (click)="restartScenario()">
+        <span class="material-icons">replay</span>
+        New Scenario
+      </button>
+    </div>
+  </div>
+
+  <!-- Key Highlights -->
+  <div class="highlights-row">
+    <div class="highlight-card savings">
+      <span class="material-icons">savings</span>
+      <div class="highlight-content">
+        <span class="highlight-value">{{ formatCurrency(output.summary.valueDelivered.costAvoided) }}</span>
+        <span class="highlight-label">Cost Avoided</span>
+      </div>
+    </div>
+    <div class="highlight-card time">
+      <span class="material-icons">speed</span>
+      <div class="highlight-content">
+        <span class="highlight-value">{{ output.summary.valueDelivered.timeSaved | number:'1.0-0' }} min</span>
+        <span class="highlight-label">Time Saved vs Manual</span>
+      </div>
+    </div>
+    <div class="highlight-card roi">
+      <span class="material-icons">trending_up</span>
+      <div class="highlight-content">
+        <span class="highlight-value">{{ output.businessMetrics.roi.roiPercent | number:'1.0-0' }}%</span>
+        <span class="highlight-label">ROI</span>
+      </div>
+    </div>
+    <div class="highlight-card compliance">
+      <span class="material-icons">verified</span>
+      <div class="highlight-content">
+        <span class="highlight-value">100%</span>
+        <span class="highlight-label">Compliance Score</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Agent Performance Summary -->
+  <div class="agent-performance-bar">
+    <div class="perf-section">
+      <span class="material-icons">smart_toy</span>
+      <span class="perf-label">AI Agents</span>
+      <span class="perf-value">{{ agentStats.totalAgents }}</span>
+    </div>
+    <div class="perf-divider"></div>
+    <div class="perf-section">
+      <span class="material-icons">psychology</span>
+      <span class="perf-label">Total Tokens</span>
+      <span class="perf-value">{{ agentStats.totalTokens | number }}</span>
+    </div>
+    <div class="perf-divider"></div>
+    <div class="perf-section">
+      <span class="material-icons">build</span>
+      <span class="perf-label">Tool Calls</span>
+      <span class="perf-value">{{ agentStats.totalToolCalls }}</span>
+    </div>
+    <div class="perf-divider"></div>
+    <div class="perf-section">
+      <span class="material-icons">forum</span>
+      <span class="perf-label">Messages</span>
+      <span class="perf-value">{{ agentStats.totalMessages }}</span>
+    </div>
+    <div class="perf-divider"></div>
+    <div class="perf-section">
+      <span class="material-icons">storage</span>
+      <span class="perf-label">RAG Retrievals</span>
+      <span class="perf-value">{{ agentStats.ragRetrievals }}</span>
+    </div>
+    <div class="perf-divider"></div>
+    <div class="perf-section resilience">
+      <span class="material-icons">shield</span>
+      <span class="perf-label">System Resilience</span>
+      <span class="perf-value">{{ agentStats.resilienceScore }}%</span>
+    </div>
+  </div>
+
+  <!-- View Tabs -->
+  <div class="view-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'executive'" (click)="setTab('executive')">
+      <span class="material-icons">business</span>
+      Executive Summary
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'technical'" (click)="setTab('technical')">
+      <span class="material-icons">code</span>
+      Technical Details
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'business'" (click)="setTab('business')">
+      <span class="material-icons">analytics</span>
+      Business Metrics
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'agentic'" (click)="setTab('agentic')">
+      <span class="material-icons">auto_awesome</span>
+      Agentic Intelligence
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Executive Summary Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'executive'">
+      <div class="exec-grid">
+        <!-- Scenario Overview -->
+        <div class="exec-card overview-card full-width">
+          <h3><span class="material-icons">play_circle</span> Scenario Overview</h3>
+          <p>
+            This AI-powered crisis recovery scenario successfully demonstrated the NEXGILE agentic orchestration system's capability to autonomously detect, analyze, and resolve a critical manufacturing system failure. The scenario involved a PLC (Programmable Logic Controller) malfunction on production line PLC-LINE-03, which threatened to cause significant operational downtime and production losses.
+          </p>
+          <p>
+            Throughout the scenario, our multi-agent AI system orchestrated a sophisticated recovery workflow spanning {{ output.technicalDetails.performanceMetrics.totalDuration / 60000 | number:'1.1-1' }} minutes, ultimately preventing an estimated {{ formatCurrency(output.summary.valueDelivered.costAvoided) }} in potential losses while maintaining 100% compliance with manufacturing regulations including FDA 21 CFR Part 11, ISO 27001, IEC 62443, and GxP standards.
+          </p>
+        </div>
+
+        <!-- Key Achievements -->
+        <div class="exec-card achievements-card full-width">
+          <h3><span class="material-icons">emoji_events</span> Key Achievements</h3>
+          <div class="achievements-grid-compact">
+            <div class="achievement-item">
+              <span class="material-icons">timer</span>
+              <div class="achievement-details">
+                <h4>{{ output.businessMetrics.comparisonToManual.timeSavingsPercent | number:'1.0-0' }}% Faster Than Manual</h4>
+                <p>AI-powered recovery completed in {{ formatTime(output.businessMetrics.comparisonToManual.actualTime) }} versus estimated {{ output.businessMetrics.comparisonToManual.manualEstimatedTime }} minutes for manual intervention.</p>
+              </div>
+            </div>
+
+            <div class="achievement-item">
+              <span class="material-icons">attach_money</span>
+              <div class="achievement-details">
+                <h4>{{ formatCurrency(output.summary.valueDelivered.costAvoided) }} Cost Avoided</h4>
+                <p>Prevented significant financial losses including {{ formatCurrency(output.businessMetrics.financialImpact.downtimeCostAvoided) }} in downtime costs.</p>
+              </div>
+            </div>
+
+            <div class="achievement-item">
+              <span class="material-icons">verified</span>
+              <div class="achievement-details">
+                <h4>100% Compliance Maintained</h4>
+                <p>All regulatory requirements satisfied with comprehensive audit trail across {{ auditTrail.standards.length }} compliance standards.</p>
+              </div>
+            </div>
+
+            <div class="achievement-item">
+              <span class="material-icons">check_circle</span>
+              <div class="achievement-details">
+                <h4>{{ output.technicalDetails.rootCauseAnalysis.confidence }}% Root Cause Accuracy</h4>
+                <p>Forensic analysis successfully identified unauthorized parameter modification with high confidence.</p>
+              </div>
+            </div>
+
+            <div class="achievement-item">
+              <span class="material-icons">trending_up</span>
+              <div class="achievement-details">
+                <h4>{{ output.businessMetrics.roi.roiPercent | number:'1.0-0' }}% Return on Investment</h4>
+                <p>System delivered {{ formatCurrency(output.businessMetrics.roi.returnValue) }} in value with payback period of {{ output.businessMetrics.roi.paybackPeriod }}.</p>
+              </div>
+            </div>
+
+            <div class="achievement-item">
+              <span class="material-icons">health_and_safety</span>
+              <div class="achievement-details">
+                <h4>Zero Safety Incidents</h4>
+                <p>Recovery executed with complete adherence to safety protocols throughout the process.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exec-card highlights-card">
+          <h3><span class="material-icons">star</span> Key Highlights</h3>
+          <ul class="highlight-list">
+            <li *ngFor="let h of output.summary.keyHighlights">
+              <span class="material-icons">check_circle</span>
+              {{ h }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="exec-card decisions-card">
+          <h3><span class="material-icons">gavel</span> Critical Decisions</h3>
+          <ul class="decision-list">
+            <li *ngFor="let d of output.summary.criticalDecisions">
+              <span class="material-icons">arrow_right</span>
+              {{ d }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="exec-card next-steps-card">
+          <h3><span class="material-icons">next_plan</span> Next Steps</h3>
+          <ol class="steps-list">
+            <li *ngFor="let s of output.summary.nextSteps">{{ s }}</li>
+          </ol>
+        </div>
+
+        <div class="exec-card recommendations-card full-width">
+          <h3><span class="material-icons">lightbulb</span> AI Recommendations</h3>
+          <div class="recommendations-grid">
+            <div *ngFor="let rec of output.recommendations; trackBy: trackRecommendationById"
+                 class="rec-card" [ngClass]="getPriorityClass(rec.priority)">
+              <div class="rec-header">
+                <span class="rec-priority">{{ rec.priority }}</span>
+                <span class="rec-category">{{ rec.category }}</span>
+              </div>
+              <h4>{{ rec.title }}</h4>
+              <p>{{ rec.description }}</p>
+              <div class="rec-benefit">
+                <span class="material-icons">trending_up</span>
+                {{ rec.expectedBenefit }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical Details Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'technical'">
+      <div class="tech-grid">
+        <div class="tech-card root-cause-card">
+          <h3><span class="material-icons">troubleshoot</span> Root Cause Analysis</h3>
+          <div class="root-cause">
+            <div class="cause-header">
+              <span class="confidence-badge">{{ output.technicalDetails.rootCauseAnalysis.confidence }}% Confidence</span>
+            </div>
+            <p class="primary-cause">{{ output.technicalDetails.rootCauseAnalysis.primaryCause }}</p>
+            <h4>Contributing Factors</h4>
+            <ul>
+              <li *ngFor="let f of output.technicalDetails.rootCauseAnalysis.contributingFactors">{{ f }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tech-card recovery-card">
+          <h3><span class="material-icons">build</span> Recovery Actions</h3>
+          <div class="recovery-stats">
+            <div class="stat"><span class="value">{{ output.technicalDetails.recoveryActions.totalSteps }}</span><span class="label">Total Steps</span></div>
+            <div class="stat success"><span class="value">{{ output.technicalDetails.recoveryActions.successfulSteps }}</span><span class="label">Successful</span></div>
+            <div class="stat"><span class="value">{{ output.technicalDetails.recoveryActions.failedSteps }}</span><span class="label">Failed</span></div>
+            <div class="stat"><span class="value">{{ output.technicalDetails.recoveryActions.rollbacksPerformed }}</span><span class="label">Rollbacks</span></div>
+          </div>
+        </div>
+
+        <div class="tech-card system-state-card">
+          <h3><span class="material-icons">compare_arrows</span> System State Change</h3>
+          <div class="state-comparison">
+            <div class="state-before">
+              <h4>Before</h4>
+              <div class="state-metric critical"><span>Health</span><strong>{{ output.technicalDetails.systemState.before.overallHealth }}%</strong></div>
+              <div class="state-metric"><span>Alerts</span><strong>{{ output.technicalDetails.systemState.before.activeAlerts }}</strong></div>
+              <div class="state-metric"><span>Status</span><strong>{{ output.technicalDetails.systemState.before.productionStatus }}</strong></div>
+            </div>
+            <div class="state-arrow"><span class="material-icons">arrow_forward</span></div>
+            <div class="state-after">
+              <h4>After</h4>
+              <div class="state-metric success"><span>Health</span><strong>{{ output.technicalDetails.systemState.after.overallHealth }}%</strong></div>
+              <div class="state-metric success"><span>Alerts</span><strong>{{ output.technicalDetails.systemState.after.activeAlerts }}</strong></div>
+              <div class="state-metric success"><span>Status</span><strong>{{ output.technicalDetails.systemState.after.productionStatus }}</strong></div>
+            </div>
+          </div>
+          <div class="delta-list">
+            <div *ngFor="let d of output.technicalDetails.systemState.delta" class="delta-item">
+              <span class="material-icons">arrow_upward</span>{{ d }}
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-card performance-card">
+          <h3><span class="material-icons">timer</span> Performance Metrics</h3>
+          <div class="perf-metrics">
+            <div class="perf-item"><span class="label">Total Duration</span><span class="value">{{ formatTime(output.technicalDetails.performanceMetrics.totalDuration / 60000) }}</span></div>
+            <div class="perf-item"><span class="label">Agent Processing</span><span class="value">{{ (output.technicalDetails.performanceMetrics.agentProcessingTime / 1000) | number:'1.1-1' }}s</span></div>
+            <div class="perf-item"><span class="label">Human Wait Time</span><span class="value">{{ (output.technicalDetails.performanceMetrics.humanWaitTime / 1000) | number:'1.1-1' }}s</span></div>
+            <div class="perf-item"><span class="label">Execution Time</span><span class="value">{{ formatTime(output.technicalDetails.performanceMetrics.executionTime / 60000) }}</span></div>
+          </div>
+        </div>
+
+        <!-- AI Agents Deployed Detail -->
+        <div class="tech-card agents-deployed-card full-width">
+          <h3><span class="material-icons">smart_toy</span> AI Agents Deployed</h3>
+          <p class="card-description">
+            The scenario leveraged an ensemble of {{ agentStats.totalAgents }} specialized AI agents, each powered by advanced LLMs (GPT-4 Turbo, Claude 3.5 Sonnet) and equipped with domain-specific capabilities. The agents operated collaboratively through a sophisticated Chain-of-Thought reasoning framework and utilized Retrieval Augmented Generation (RAG) to access relevant historical data and best practices.
+          </p>
+          <div class="agent-deployment-grid">
+            <div class="agent-detail-card">
+              <span class="material-icons">hub</span>
+              <h4>Crisis Orchestrator (ARIA)</h4>
+              <p>Served as the central coordinator, managing workflow phases, delegating tasks to specialized agents, and ensuring smooth inter-agent communication. ARIA coordinated all 8 agents through 6 distinct workflow phases with {{ agentContributions[0].decisions }} critical decisions.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">search</span>
+              <h4>Anomaly Sentinel (NEXUS)</h4>
+              <p>Performed real-time anomaly detection using ensemble machine learning algorithms, analyzing telemetry data from 47 sensors across the production line. Detected the parameter drift anomaly with 96% confidence within 2.3 seconds of occurrence.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">troubleshoot</span>
+              <h4>Forensic Investigator (SHERLOCK)</h4>
+              <p>Conducted deep root cause analysis by examining system logs, configuration files, and historical patterns. Performed {{ agentContributions[1].toolCalls }} tool invocations to analyze 3,247 log entries and successfully identified unauthorized parameter modification as the root cause.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">psychology</span>
+              <h4>Recovery Strategist (ATHENA)</h4>
+              <p>Generated multiple recovery strategy options using Multi-Criteria Decision Analysis (MCDA) and Monte Carlo simulation. Evaluated 3 strategic options across 4 criteria with 10,000 simulation runs to recommend the optimal approach.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">account_tree</span>
+              <h4>Dependency Mapper (ATLAS)</h4>
+              <p>Built comprehensive system dependency graphs to identify potential cascading failures. Mapped 23 dependent systems and 67 inter-system connections.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">policy</span>
+              <h4>Compliance Guardian (THEMIS)</h4>
+              <p>Ensured all recovery actions adhered to regulatory requirements. Generated {{ auditTrail.entriesCount }} audit trail entries, collected {{ auditTrail.signaturesCollected }} electronic signatures, and validated {{ auditTrail.checksumsPassed }} integrity checksums.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">engineering</span>
+              <h4>Execution Controller (VULCAN)</h4>
+              <p>Managed the execution of {{ output.technicalDetails.recoveryActions.totalSteps }} recovery steps with built-in rollback capabilities at 3 checkpoints. Achieved {{ output.technicalDetails.recoveryActions.successfulSteps }} successful steps with {{ output.technicalDetails.recoveryActions.rollbacksPerformed }} rollbacks required.</p>
+            </div>
+
+            <div class="agent-detail-card">
+              <span class="material-icons">fact_check</span>
+              <h4>Validation Auditor (VALIDATOR)</h4>
+              <p>Performed comprehensive post-recovery validation testing across 15 test categories. Verified system integrity, validated restored functionality, and confirmed production readiness before releasing the line back to operation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tools & Capabilities Utilized -->
+        <div class="tech-card tools-utilized-card full-width">
+          <h3><span class="material-icons">build</span> Tools & Capabilities Utilized</h3>
+          <p class="card-description">
+            The agentic system executed {{ agentStats.totalToolCalls }} tool invocations across multiple categories, demonstrating sophisticated integration with manufacturing systems and data sources.
+          </p>
+          <div class="tools-breakdown">
+            <div class="tool-category">
+              <h4><span class="material-icons">storage</span> Data Retrieval Tools ({{ (agentStats.totalToolCalls * 0.25) | number:'1.0-0' }} calls)</h4>
+              <ul>
+                <li><strong>query_telemetry:</strong> Retrieved real-time sensor data and system health indicators from SCADA systems</li>
+                <li><strong>fetch_system_logs:</strong> Accessed historical log files for forensic analysis</li>
+                <li><strong>get_configuration:</strong> Retrieved configuration files for comparison analysis</li>
+                <li><strong>rag_knowledge_search:</strong> Performed {{ agentStats.ragRetrievals }} semantic searches across knowledge base</li>
+              </ul>
+            </div>
+
+            <div class="tool-category">
+              <h4><span class="material-icons">analytics</span> Analysis Tools ({{ (agentStats.totalToolCalls * 0.35) | number:'1.0-0' }} calls)</h4>
+              <ul>
+                <li><strong>run_anomaly_detection:</strong> Executed ensemble anomaly detection algorithms on time-series data</li>
+                <li><strong>analyze_logs:</strong> Performed natural language processing on log entries</li>
+                <li><strong>compare_configs:</strong> Conducted differential analysis between configurations</li>
+                <li><strong>run_monte_carlo:</strong> Simulated 10,000 recovery scenarios for probability calculations</li>
+              </ul>
+            </div>
+
+            <div class="tool-category">
+              <h4><span class="material-icons">construction</span> Execution Tools ({{ (agentStats.totalToolCalls * 0.30) | number:'1.0-0' }} calls)</h4>
+              <ul>
+                <li><strong>restore_backup:</strong> Executed safe restoration of PLC configuration from validated backup</li>
+                <li><strong>restart_controller:</strong> Performed controlled restart of PLC with warm-up sequences</li>
+                <li><strong>clear_error_states:</strong> Reset system error flags and re-initialized communications</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workflow Execution Process -->
+        <div class="tech-card workflow-process-card full-width">
+          <h3><span class="material-icons">timeline</span> Workflow Execution Process</h3>
+          <p class="card-description">
+            The recovery workflow progressed through 6 distinct phases, each orchestrated by the Crisis Orchestrator with specific objectives and success criteria.
+          </p>
+          <div class="workflow-phases">
+            <div class="phase-detail">
+              <div class="phase-number">1</div>
+              <div class="phase-content">
+                <h4>Agent Initialization & Context Loading</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.agentProcessingTime * 0.05 / 1000) | number:'1.1-1' }}s | <strong>Agents Activated:</strong> 8</p>
+                <p>All AI agents were instantiated and loaded with relevant context including current system state, historical performance data, and regulatory requirements.</p>
+              </div>
+            </div>
+
+            <div class="phase-detail">
+              <div class="phase-number">2</div>
+              <div class="phase-content">
+                <h4>Crisis Detection & Analysis</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.agentProcessingTime * 0.25 / 1000) | number:'1.1-1' }}s | <strong>Tools Called:</strong> {{ (agentStats.totalToolCalls * 0.30) | number:'1.0-0' }}</p>
+                <p>Anomaly Sentinel detected parameter drift anomaly. Forensic Investigator performed root cause analysis across 3,247 log entries. Analysis revealed unauthorized modification of motor_speed parameter from 1500 RPM to 2200 RPM.</p>
+              </div>
+            </div>
+
+            <div class="phase-detail">
+              <div class="phase-number">3</div>
+              <div class="phase-content">
+                <h4>Strategy Generation & Optimization</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.agentProcessingTime * 0.20 / 1000) | number:'1.1-1' }}s | <strong>Strategies Evaluated:</strong> 3</p>
+                <p>Recovery Strategist generated three recovery options using MCDA weighted across success probability (40%), cost efficiency (25%), time to recovery (20%), and risk mitigation (15%). Recommended Option 1 with 87.3% confidence based on Monte Carlo simulation.</p>
+              </div>
+            </div>
+
+            <div class="phase-detail">
+              <div class="phase-number">4</div>
+              <div class="phase-content">
+                <h4>Human Approval & Authorization</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.humanWaitTime / 1000) | number:'1.1-1' }}s | <strong>Approver:</strong> Plant Manager</p>
+                <p>The system generated a comprehensive decision package including risk assessment, compliance validation, expected outcomes, and rollback procedures. Plant manager authorized the recommended recovery strategy.</p>
+              </div>
+            </div>
+
+            <div class="phase-detail">
+              <div class="phase-number">5</div>
+              <div class="phase-content">
+                <h4>Recovery Execution with Checkpoints</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.executionTime / 60000) | number:'1.1-1' }} min | <strong>Steps Executed:</strong> {{ output.technicalDetails.recoveryActions.totalSteps }}</p>
+                <p>Execution Controller performed the recovery with built-in safety checkpoints. Each checkpoint included automated validation with rollback capability if anomalies detected.</p>
+              </div>
+            </div>
+
+            <div class="phase-detail">
+              <div class="phase-number">6</div>
+              <div class="phase-content">
+                <h4>Validation & Compliance Documentation</h4>
+                <p><strong>Duration:</strong> {{ (output.technicalDetails.performanceMetrics.agentProcessingTime * 0.25 / 1000) | number:'1.1-1' }}s | <strong>Tests Passed:</strong> 15/15</p>
+                <p>Validation Auditor executed comprehensive testing across communication protocols, configuration integrity, safety systems, performance benchmarks, and production readiness. All tests passed validation criteria.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Contribution Details -->
+        <div class="tech-card agent-contribution-card full-width">
+          <h3><span class="material-icons">smart_toy</span> Agent Contributions Summary</h3>
+          <div class="agent-contributions-grid">
+            <div class="agent-contrib" *ngFor="let agent of agentContributions">
+              <div class="agent-header">
+                <span class="agent-icon material-icons">{{ agent.icon }}</span>
+                <span class="agent-name">{{ agent.name }}</span>
+              </div>
+              <div class="agent-stats">
+                <div class="stat">
+                  <span class="stat-value">{{ agent.tokensUsed | number }}</span>
+                  <span class="stat-label">Tokens</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value">{{ agent.toolCalls }}</span>
+                  <span class="stat-label">Tools</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value">{{ agent.decisions }}</span>
+                  <span class="stat-label">Decisions</span>
+                </div>
+              </div>
+              <div class="agent-insight">
+                <span class="material-icons">lightbulb</span>
+                <span>{{ agent.keyInsight }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compliance Audit Trail -->
+        <div class="tech-card audit-trail-card full-width">
+          <h3><span class="material-icons">policy</span> Compliance Audit Trail</h3>
+          <div class="audit-summary">
+            <div class="audit-stat">
+              <span class="material-icons verified">verified</span>
+              <span class="audit-value">{{ auditTrail.entriesCount }}</span>
+              <span class="audit-label">Audit Entries</span>
+            </div>
+            <div class="audit-stat">
+              <span class="material-icons">fingerprint</span>
+              <span class="audit-value">{{ auditTrail.signaturesCollected }}</span>
+              <span class="audit-label">E-Signatures</span>
+            </div>
+            <div class="audit-stat">
+              <span class="material-icons">check_circle</span>
+              <span class="audit-value">{{ auditTrail.checksumsPassed }}</span>
+              <span class="audit-label">Checksums Passed</span>
+            </div>
+          </div>
+          <div class="compliance-badges">
+            <div class="compliance-badge" *ngFor="let standard of auditTrail.standards">
+              <span class="material-icons">{{ standard.passed ? 'verified' : 'pending' }}</span>
+              <span>{{ standard.name }}</span>
+              <span class="badge-status" [ngClass]="standard.passed ? 'passed' : 'pending'">
+                {{ standard.passed ? 'Compliant' : 'Pending' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Business Metrics Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'business'">
+      <div class="biz-grid">
+        <div class="biz-card financial-card">
+          <h3><span class="material-icons">attach_money</span> Financial Impact</h3>
+          <div class="financial-metrics">
+            <div class="fin-item"><span class="label">Downtime Cost Avoided</span><span class="value">{{ formatCurrency(output.businessMetrics.financialImpact.downtimeCostAvoided) }}</span></div>
+            <div class="fin-item"><span class="label">Production Loss Avoided</span><span class="value">{{ formatCurrency(output.businessMetrics.financialImpact.productionLossAvoided) }}</span></div>
+            <div class="fin-item"><span class="label">Labor Cost Saved</span><span class="value">{{ formatCurrency(output.businessMetrics.financialImpact.laborCostSaved) }}</span></div>
+            <div class="fin-item total"><span class="label">Total Savings</span><span class="value">{{ formatCurrency(output.businessMetrics.financialImpact.totalSavings) }}</span></div>
+          </div>
+        </div>
+
+        <div class="biz-card comparison-card">
+          <h3><span class="material-icons">compare</span> AI vs Manual Comparison</h3>
+          <div class="comparison-chart">
+            <div class="comp-row"><span class="comp-label">Time</span>
+              <div class="comp-bars">
+                <div class="bar ai" [style.width.%]="(output.businessMetrics.comparisonToManual.actualTime / output.businessMetrics.comparisonToManual.manualEstimatedTime) * 100">
+                  <span>AI: {{ output.businessMetrics.comparisonToManual.actualTime | number:'1.1-1' }} min</span>
+                </div>
+                <div class="bar manual"><span>Manual: {{ output.businessMetrics.comparisonToManual.manualEstimatedTime }} min</span></div>
+              </div>
+              <span class="savings">{{ output.businessMetrics.comparisonToManual.timeSavingsPercent | number:'1.0-0' }}% faster</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="biz-card roi-card">
+          <h3><span class="material-icons">trending_up</span> Return on Investment</h3>
+          <div class="roi-display">
+            <div class="roi-number">{{ output.businessMetrics.roi.roiPercent | number:'1.0-0' }}%</div>
+            <div class="roi-details">
+              <div class="roi-item"><span>Investment</span><strong>{{ formatCurrency(output.businessMetrics.roi.investmentCost) }}</strong></div>
+              <div class="roi-item"><span>Return</span><strong>{{ formatCurrency(output.businessMetrics.roi.returnValue) }}</strong></div>
+              <div class="roi-item"><span>Payback</span><strong>{{ output.businessMetrics.roi.paybackPeriod }}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="biz-card operational-card">
+          <h3><span class="material-icons">precision_manufacturing</span> Operational Impact</h3>
+          <div class="op-metrics">
+            <div class="op-item"><span class="label">MTTR</span><span class="value">{{ output.businessMetrics.operationalImpact.mttr | number:'1.1-1' }} min</span></div>
+            <div class="op-item"><span class="label">Availability Impact</span><span class="value">{{ output.businessMetrics.operationalImpact.availabilityImpact | number:'1.2-2' }}%</span></div>
+            <div class="op-item"><span class="label">Units Affected</span><span class="value">{{ output.businessMetrics.operationalImpact.productionUnitsAffected }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agentic Intelligence Tab -->
+    <div class="tab-panel" *ngIf="activeTab === 'agentic'">
+      <div class="agentic-grid">
+        <!-- Advanced AI Capabilities -->
+        <div class="agentic-card capabilities-card full-width">
+          <h3><span class="material-icons">insights</span> Advanced AI Capabilities Demonstrated</h3>
+          <div class="capabilities-list-simple">
+            <div class="capability-item-simple">
+              <span class="material-icons">auto_awesome</span>
+              <div class="capability-content">
+                <h4>Autonomous Decision-Making</h4>
+                <p>AI agents made {{ getTotalDecisions() }} autonomous decisions throughout the workflow, from selecting analysis algorithms to determining optimal recovery sequences, with minimal human intervention required only for final strategy authorization.</p>
+              </div>
+            </div>
+
+            <div class="capability-item-simple">
+              <span class="material-icons">storage</span>
+              <div class="capability-content">
+                <h4>Retrieval Augmented Generation (RAG)</h4>
+                <p>Performed {{ agentStats.ragRetrievals }} semantic searches across a knowledge base of 15,000+ historical incidents, best practices, and technical procedures. RAG enabled agents to leverage organizational knowledge for more informed decision-making and faster resolution.</p>
+              </div>
+            </div>
+
+            <div class="capability-item-simple">
+              <span class="material-icons">psychology</span>
+              <div class="capability-content">
+                <h4>Chain-of-Thought Reasoning</h4>
+                <p>All agents utilized advanced reasoning frameworks, breaking down complex problems into logical steps, evaluating multiple hypotheses, and providing transparent decision rationale. This enabled explainability and trust in AI recommendations.</p>
+              </div>
+            </div>
+
+            <div class="capability-item-simple">
+              <span class="material-icons">forum</span>
+              <div class="capability-content">
+                <h4>Multi-Agent Collaboration</h4>
+                <p>{{ agentStats.totalMessages }} inter-agent messages exchanged to share findings, coordinate actions, and maintain situational awareness. Agents operated as a cohesive team under orchestrator supervision, demonstrating sophisticated collaboration capabilities.</p>
+              </div>
+            </div>
+
+            <div class="capability-item-simple">
+              <span class="material-icons">healing</span>
+              <div class="capability-content">
+                <h4>Self-Healing & Continuous Learning</h4>
+                <p>System learned from this incident, adding {{ getKnowledgeEntriesCount() }} new knowledge entries to prevent future occurrences. Self-healing capabilities enabled automatic remediation of similar issues in the future with {{ getSelfHealingSuccessRate() | number:'1.0-0' }}% success rate.</p>
+              </div>
+            </div>
+
+            <div class="capability-item-simple">
+              <span class="material-icons">shield</span>
+              <div class="capability-content">
+                <h4>Predictive Prevention</h4>
+                <p>AI models trained on this incident now provide predictive insights to prevent similar failures. {{ predictions.length }} predictive models deployed to monitor for early warning signs and enable proactive intervention before crises occur.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agentic Summary Cards -->
+        <div class="agentic-summary-row">
+          <div class="agentic-stat-card self-healing">
+            <div class="stat-icon">
+              <span class="material-icons">healing</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ getSelfHealingSuccessRate() | number:'1.0-0' }}%</span>
+              <span class="stat-label">Self-Healing Success</span>
+            </div>
+          </div>
+          <div class="agentic-stat-card knowledge">
+            <div class="stat-icon">
+              <span class="material-icons">school</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ getKnowledgeEntriesCount() }}</span>
+              <span class="stat-label">Knowledge Entries</span>
+            </div>
+          </div>
+          <div class="agentic-stat-card autonomous">
+            <div class="stat-icon">
+              <span class="material-icons">auto_awesome</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ getAutonomousActionsCount() }}</span>
+              <span class="stat-label">Autonomous Actions</span>
+            </div>
+          </div>
+          <div class="agentic-stat-card predictions">
+            <div class="stat-icon">
+              <span class="material-icons">insights</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value">{{ predictions.length }}</span>
+              <span class="stat-label">Predictions Made</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Digital Twin Visualization -->
+        <div class="agentic-card digital-twin-card full-width">
+          <h3><span class="material-icons">view_in_ar</span> Digital Twin - Post-Recovery State</h3>
+          <app-digital-twin-viewer-r1
+            [twins]="digitalTwins"
+            [edgeNodes]="[]">
+          </app-digital-twin-viewer-r1>
+        </div>
+
+        <!-- Lessons Learned -->
+        <div class="agentic-card lessons-card">
+          <h3><span class="material-icons">lightbulb</span> Lessons Learned</h3>
+          <div class="lessons-list" *ngIf="getLessonsLearned().length > 0">
+            <div class="lesson-item" *ngFor="let lesson of getLessonsLearned(); let i = index">
+              <span class="lesson-number">{{ i + 1 }}</span>
+              <span class="lesson-text">{{ lesson }}</span>
+            </div>
+          </div>
+          <div class="empty-state small" *ngIf="getLessonsLearned().length === 0">
+            <span class="material-icons">school</span>
+            <p>Learning in progress...</p>
+          </div>
+        </div>
+
+        <!-- Predictive Prevention -->
+        <div class="agentic-card prevention-card">
+          <h3><span class="material-icons">shield</span> Predictive Prevention Enabled</h3>
+          <div class="prevention-list" *ngIf="getPredictedPreventions().length > 0">
+            <div class="prevention-item" *ngFor="let pred of getPredictedPreventions()">
+              <div class="prevention-header">
+                <span class="prevention-type">{{ pred.type }}</span>
+                <span class="prevention-confidence">{{ pred.confidence | number:'1.0-0' }}%</span>
+              </div>
+              <p class="prevention-desc">{{ pred.prediction }}</p>
+              <div class="prevention-impact">
+                <span class="material-icons">trending_down</span>
+                Risk reduced by {{ pred.confidence * 0.8 | number:'1.0-0' }}%
+              </div>
+            </div>
+          </div>
+          <div class="prevention-summary" *ngIf="getPredictedPreventions().length === 0">
+            <div class="prevention-icon">
+              <span class="material-icons">verified_user</span>
+            </div>
+            <p>AI models trained on this incident</p>
+            <span class="prevention-badge">Future Prevention Active</span>
+          </div>
+        </div>
+
+        <!-- Knowledge Base Updates -->
+        <div class="agentic-card kb-card full-width">
+          <h3><span class="material-icons">auto_stories</span> Knowledge Base Updated</h3>
+          <div class="kb-updates" *ngIf="knowledgeBase?.entries && knowledgeBase.entries.length > 0">
+            <div class="kb-entry" *ngFor="let entry of knowledgeBase.entries.slice(0, 4)">
+              <div class="kb-icon">
+                <span class="material-icons">{{ entry.category === 'PROCEDURE' ? 'list_alt' : entry.category === 'BEST_PRACTICE' ? 'lightbulb' : 'description' }}</span>
+              </div>
+              <div class="kb-content">
+                <h4>{{ entry.title }}</h4>
+                <p>{{ entry.content | slice:0:100 }}...</p>
+                <div class="kb-meta">
+                  <span class="kb-type">{{ entry.category }}</span>
+                  <span class="kb-relevance">{{ entry.rating * 20 | number:'1.0-0' }}% relevant</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="kb-summary" *ngIf="!knowledgeBase?.entries?.length">
+            <span class="material-icons">auto_stories</span>
+            <p>Knowledge base being updated with recovery insights</p>
+          </div>
+        </div>
+
+        <!-- Autonomous Mode Summary -->
+        <ng-container *ngIf="autonomousMode?.currentSession as session">
+          <div class="agentic-card autonomous-card">
+            <h3><span class="material-icons">smart_toy</span> Autonomous Recovery Session</h3>
+            <div class="autonomous-summary">
+              <div class="auto-stat">
+                <span class="auto-value">{{ session.actionsTaken.length }}</span>
+                <span class="auto-label">Actions Taken</span>
+              </div>
+              <div class="auto-stat">
+                <span class="auto-value">{{ session.decisions.length }}</span>
+                <span class="auto-label">Decisions Made</span>
+              </div>
+              <div class="auto-stat">
+                <span class="auto-value">{{ session.humanIntervention ? 'Yes' : 'No' }}</span>
+                <span class="auto-label">Human Intervention</span>
+              </div>
+            </div>
+            <div class="autonomous-confidence">
+              <span class="confidence-label">System Confidence</span>
+              <div class="confidence-bar">
+                <div class="confidence-fill" [style.width.%]="autonomousMode.confidenceThreshold * 100"></div>
+              </div>
+              <span class="confidence-value">{{ autonomousMode.confidenceThreshold * 100 | number:'1.0-0' }}%</span>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Artifacts Section -->
+  <div class="artifacts-section">
+    <h3><span class="material-icons">folder</span> Generated Artifacts</h3>
+    <div class="artifacts-grid">
+      <div *ngFor="let artifact of output.artifacts; trackBy: trackArtifactById" class="artifact-card" (click)="downloadArtifact(artifact)">
+        <div class="artifact-icon"><span class="material-icons">{{ getArtifactIcon(artifact.type) }}</span></div>
+        <div class="artifact-info">
+          <span class="artifact-name">{{ artifact.name }}</span>
+          <span class="artifact-meta">{{ artifact.format }} - {{ formatFileSize(artifact.size) }}</span>
+        </div>
+        <span class="download-icon material-icons">download</span>
+      </div>
+    </div>
+  </div>
+
+</div>

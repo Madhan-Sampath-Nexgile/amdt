@@ -1,0 +1,467 @@
+<div class="orchestration-screen" *ngIf="state">
+  <!-- Header -->
+  <div class="page-header pb-6">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div class="flex items-center gap-4">
+        <div class="pulse-indicator">
+          <span class="pulse"></span>
+          <span class="material-icons">psychology</span>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-2">
+            AI Agents Analyzing
+          </h1>
+          <p class="text-gray-600 mt-1">{{ state.changeRequest.title }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="header-stats">
+          <div class="stat">
+            <span class="stat-value">{{ getActiveAgentsCount() }}</span>
+            <span class="stat-label">Active Agents</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ getCompletedAgentsCount() }}/11</span>
+            <span class="stat-label">Completed</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ findings.length }}</span>
+            <span class="stat-label">Findings</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ formatTokens(metrics.tokensProcessed) }}</span>
+            <span class="stat-label">Tokens</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ metrics.apiCalls }}</span>
+            <span class="stat-label">Tool Calls</span>
+          </div>
+          <div class="stat time">
+            <span class="stat-value">{{ elapsedTime }}</span>
+            <span class="stat-label">Elapsed</span>
+          </div>
+        </div>
+        <button class="cancel-btn px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300 font-medium flex items-center gap-2" (click)="cancelAnalysis()">
+          <span class="material-icons text-lg">close</span>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-phase">
+        <span class="material-icons">{{ state.currentPhase.status === 'active' ? 'pending' : 'check_circle' }}</span>
+        {{ state.currentPhase.name || 'Initializing' }}
+      </span>
+      <span class="progress-percent">{{ getOverallProgress() }}%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="getOverallProgress()"></div>
+    </div>
+    <div class="phase-indicators">
+      @for (phase of state.phases; track phase.id) {
+        <div class="phase-dot" [class.completed]="phase.status === 'completed'" [class.active]="phase.status === 'active'">
+          <span class="material-icons">
+            @if (phase.status === 'completed') { check }
+            @else if (phase.status === 'active') { more_horiz }
+            @else { radio_button_unchecked }
+          </span>
+          <span class="phase-name">{{ phase.name }}</span>
+          <span class="phase-time">
+            @if (phase.status === 'completed') {
+              {{ getPhaseElapsed(phase) }}
+            } @else if (phase.status === 'active') {
+              {{ getPhaseElapsed(phase) }} / {{ getPhaseEstimate(phase) }}
+            } @else {
+              {{ getPhaseEstimate(phase) }}
+            }
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Findings Severity Summary -->
+  @if (findings.length > 0) {
+    <div class="severity-summary">
+      <div class="severity-header">
+        <span class="material-icons">assessment</span>
+        <span>Findings Summary</span>
+      </div>
+      <div class="severity-bars">
+        @if (severityCounts.critical > 0) {
+          <div class="severity-bar critical">
+            <span class="severity-label">Critical</span>
+            <div class="severity-fill" [style.width.%]="(severityCounts.critical / findings.length) * 100"></div>
+            <span class="severity-count">{{ severityCounts.critical }}</span>
+          </div>
+        }
+        @if (severityCounts.high > 0) {
+          <div class="severity-bar high">
+            <span class="severity-label">High</span>
+            <div class="severity-fill" [style.width.%]="(severityCounts.high / findings.length) * 100"></div>
+            <span class="severity-count">{{ severityCounts.high }}</span>
+          </div>
+        }
+        @if (severityCounts.medium > 0) {
+          <div class="severity-bar medium">
+            <span class="severity-label">Medium</span>
+            <div class="severity-fill" [style.width.%]="(severityCounts.medium / findings.length) * 100"></div>
+            <span class="severity-count">{{ severityCounts.medium }}</span>
+          </div>
+        }
+        @if (severityCounts.low > 0) {
+          <div class="severity-bar low">
+            <span class="severity-label">Low</span>
+            <div class="severity-fill" [style.width.%]="(severityCounts.low / findings.length) * 100"></div>
+            <span class="severity-count">{{ severityCounts.low }}</span>
+          </div>
+        }
+        @if (severityCounts.info > 0) {
+          <div class="severity-bar info">
+            <span class="severity-label">Info</span>
+            <div class="severity-fill" [style.width.%]="(severityCounts.info / findings.length) * 100"></div>
+            <span class="severity-count">{{ severityCounts.info }}</span>
+          </div>
+        }
+      </div>
+      <div class="metrics-row">
+        <div class="metric-item">
+          <span class="material-icons">devices</span>
+          <span>{{ metrics.devicesScanned }} devices scanned</span>
+        </div>
+        <div class="metric-item">
+          <span class="material-icons">rule</span>
+          <span>{{ metrics.rulesChecked }} compliance rules</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Main Content -->
+  <div class="content-grid">
+    <!-- Left: Agent Cards -->
+    <aside class="agents-panel">
+      <h2>
+        <span class="material-icons">smart_toy</span>
+        AI Agents
+      </h2>
+
+      <div class="agent-cards">
+        @for (agent of getAgentList(); track agent.agentId) {
+          <div class="agent-card" [class]="getAgentStateClass(agent.state)">
+            <div class="agent-header">
+              <div class="agent-avatar" [style.background-color]="getAgentDefinition(agent.agentId).color">
+                <span class="material-icons">{{ getAgentDefinition(agent.agentId).avatar }}</span>
+              </div>
+              <div class="agent-info">
+                <h3>{{ getAgentDefinition(agent.agentId).name }}</h3>
+                <span class="agent-role">{{ getAgentDefinition(agent.agentId).role }}</span>
+              </div>
+              <div class="agent-state-indicator">
+                <span class="material-icons">{{ getAgentStateIcon(agent.state) }}</span>
+              </div>
+            </div>
+
+            <!-- Agent Activity -->
+            @if (agent.state === 'thinking' && agent.currentThought) {
+              <div class="agent-activity thinking">
+                <div class="activity-icon">
+                  <span class="material-icons">{{ getThoughtTypeIcon(agent.currentThought.type) }}</span>
+                </div>
+                <div class="activity-content">
+                  <span class="activity-type">{{ agent.currentThought.type }}</span>
+                  <p class="activity-text typewriter">{{ agent.currentThought.content }}</p>
+                </div>
+              </div>
+            }
+
+            @if (agent.state === 'tool-calling' && agent.currentToolCall) {
+              <div class="agent-activity tool-calling">
+                <div class="activity-icon">
+                  <span class="material-icons">{{ getToolIcon(agent.currentToolCall.toolName) }}</span>
+                </div>
+                <div class="activity-content">
+                  <span class="activity-type">Calling Tool</span>
+                  <p class="activity-text mono">{{ agent.currentToolCall.toolName }}</p>
+                  <div class="tool-status" [class]="getToolStatusClass(agent.currentToolCall.status)">
+                    @if (agent.currentToolCall.status === 'executing') {
+                      <span class="spinner-small"></span>
+                    }
+                    {{ agent.currentToolCall.status }}
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (agent.state === 'completed') {
+              <div class="agent-activity completed">
+                <div class="agent-stats">
+                  <span class="stat">
+                    <span class="material-icons">search</span>
+                    {{ agent.findings.length }} findings
+                  </span>
+                  <span class="stat">
+                    <span class="material-icons">psychology</span>
+                    {{ getAgentThoughtCount(agent.agentId) }} thoughts
+                  </span>
+                  <span class="stat">
+                    <span class="material-icons">build</span>
+                    {{ getAgentToolCallCount(agent.agentId) }} tools
+                  </span>
+                </div>
+              </div>
+            }
+
+            <!-- Progress Bar -->
+            @if (agent.state !== 'idle' && agent.state !== 'completed') {
+              <div class="agent-progress">
+                <div class="agent-progress-bar">
+                  <div class="agent-progress-fill" [style.width.%]="agent.progress"></div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Right: Activity Stream -->
+    <main class="activity-panel">
+      <!-- Tabs -->
+      <div class="activity-tabs">
+        <button
+          class="tab"
+          [class.active]="activeTab === 'thoughts'"
+          (click)="setActiveTab('thoughts')"
+        >
+          <span class="material-icons">psychology</span>
+          <span>Reasoning</span>
+          <span class="badge">{{ thoughts.length }}</span>
+        </button>
+        <button
+          class="tab"
+          [class.active]="activeTab === 'tools'"
+          (click)="setActiveTab('tools')"
+        >
+          <span class="material-icons">build</span>
+          <span>Tool Calls</span>
+          <span class="badge">{{ toolCalls.length }}</span>
+        </button>
+        <button
+          class="tab"
+          [class.active]="activeTab === 'findings'"
+          (click)="setActiveTab('findings')"
+        >
+          <span class="material-icons">search</span>
+          <span>Findings</span>
+          <span class="badge">{{ findings.length }}</span>
+        </button>
+        <button
+          class="tab"
+          [class.active]="activeTab === 'messages'"
+          (click)="setActiveTab('messages')"
+        >
+          <span class="material-icons">forum</span>
+          <span>Messages</span>
+          <span class="badge">{{ messages.length }}</span>
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="activity-content">
+        <!-- Thoughts Tab -->
+        @if (activeTab === 'thoughts') {
+          <div class="stream-container">
+            @if (thoughts.length === 0) {
+              <div class="empty-state">
+                <span class="material-icons">psychology</span>
+                <p>Waiting for agents to start reasoning...</p>
+              </div>
+            }
+            @for (thought of thoughts; track thought.id) {
+              <div class="stream-item thought-item" [class]="'thought-' + thought.type">
+                <div class="item-header">
+                  <div class="agent-badge" [style.background-color]="getAgentDefinition(thought.agentId).color">
+                    <span class="material-icons">{{ getAgentDefinition(thought.agentId).avatar }}</span>
+                  </div>
+                  <span class="agent-name">{{ getAgentDefinition(thought.agentId).name }}</span>
+                  <span class="thought-type">{{ thought.type }}</span>
+                  <span class="timestamp">{{ formatTime(thought.timestamp) }}</span>
+                </div>
+                <div class="item-content">
+                  <p>{{ thought.content }}</p>
+                </div>
+                @if (thought.confidence) {
+                  <div class="item-meta">
+                    <span class="confidence">
+                      <span class="material-icons">verified</span>
+                      {{ thought.confidence | number:'1.0-0' }}% confidence
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Tools Tab -->
+        @if (activeTab === 'tools') {
+          <div class="stream-container">
+            @if (toolCalls.length === 0) {
+              <div class="empty-state">
+                <span class="material-icons">build</span>
+                <p>Waiting for agents to call tools...</p>
+              </div>
+            }
+            @for (tool of toolCalls; track tool.id) {
+              <div class="stream-item tool-item" [class]="getToolStatusClass(tool.status)">
+                <div class="item-header">
+                  <div class="agent-badge" [style.background-color]="getAgentDefinition(tool.agentId).color">
+                    <span class="material-icons">{{ getAgentDefinition(tool.agentId).avatar }}</span>
+                  </div>
+                  <span class="agent-name">{{ getAgentDefinition(tool.agentId).name }}</span>
+                  <span class="tool-name">
+                    <span class="material-icons">{{ getToolIcon(tool.toolName) }}</span>
+                    {{ tool.toolName }}
+                  </span>
+                  <span class="tool-status-badge" [class]="getToolStatusClass(tool.status)">
+                    @if (tool.status === 'executing') {
+                      <span class="spinner-tiny"></span>
+                    }
+                    {{ tool.status }}
+                  </span>
+                  <span class="timestamp">{{ formatTime(tool.timestamp) }}</span>
+                </div>
+                <div class="item-content">
+                  <div class="tool-params">
+                    <span class="params-label">Parameters:</span>
+                    <code>{{ tool.parameters | json }}</code>
+                  </div>
+                  @if (tool.result) {
+                    <div class="tool-result" [class.success]="tool.result.success" [class.error]="!tool.result.success">
+                      <span class="result-label">Result:</span>
+                      <code>{{ tool.result.data | json }}</code>
+                    </div>
+                  }
+                </div>
+                @if (tool.duration) {
+                  <div class="item-meta">
+                    <span class="duration">
+                      <span class="material-icons">timer</span>
+                      {{ tool.duration | number:'1.0-0' }}ms
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Findings Tab -->
+        @if (activeTab === 'findings') {
+          <div class="stream-container">
+            @if (findings.length === 0) {
+              <div class="empty-state">
+                <span class="material-icons">search</span>
+                <p>Waiting for agents to report findings...</p>
+              </div>
+            }
+            @for (finding of findings; track finding.id) {
+              <div class="stream-item finding-item" [class]="getSeverityClass(finding.severity)">
+                <div class="item-header">
+                  <div class="severity-icon" [class]="getSeverityClass(finding.severity)">
+                    <span class="material-icons">{{ getSeverityIcon(finding.severity) }}</span>
+                  </div>
+                  <span class="finding-title">{{ finding.title }}</span>
+                  <span class="severity-badge" [class]="getSeverityClass(finding.severity)">
+                    {{ finding.severity | uppercase }}
+                  </span>
+                  <span class="timestamp">{{ formatTime(finding.timestamp) }}</span>
+                </div>
+                <div class="item-content">
+                  <p>{{ finding.description }}</p>
+                </div>
+                @if (finding.recommendation) {
+                  <div class="finding-recommendation">
+                    <span class="material-icons">lightbulb</span>
+                    <span>{{ finding.recommendation }}</span>
+                  </div>
+                }
+                <div class="item-meta">
+                  <span class="finding-agent">
+                    <div class="agent-badge-small" [style.background-color]="getAgentDefinition(finding.agentId).color">
+                      <span class="material-icons">{{ getAgentDefinition(finding.agentId).avatar }}</span>
+                    </div>
+                    {{ getAgentDefinition(finding.agentId).name }}
+                  </span>
+                  <span class="finding-category">{{ finding.category }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Messages Tab -->
+        @if (activeTab === 'messages') {
+          <div class="stream-container">
+            @if (messages.length === 0) {
+              <div class="empty-state">
+                <span class="material-icons">forum</span>
+                <p>Waiting for inter-agent communication...</p>
+              </div>
+            }
+            @for (msg of messages; track msg.id) {
+              <div class="stream-item message-item">
+                <div class="item-header">
+                  <div class="agent-badge" [style.background-color]="getAgentDefinition(msg.fromAgent).color">
+                    <span class="material-icons">{{ getAgentDefinition(msg.fromAgent).avatar }}</span>
+                  </div>
+                  <span class="agent-name">{{ getAgentDefinition(msg.fromAgent).name }}</span>
+                  <span class="message-arrow">
+                    <span class="material-icons">arrow_forward</span>
+                  </span>
+                  @if (msg.toAgent === 'all') {
+                    <span class="agent-name">All Agents</span>
+                  } @else {
+                    <div class="agent-badge" [style.background-color]="getAgentDefinition(msg.toAgent).color">
+                      <span class="material-icons">{{ getAgentDefinition(msg.toAgent).avatar }}</span>
+                    </div>
+                    <span class="agent-name">{{ getAgentDefinition(msg.toAgent).name }}</span>
+                  }
+                  <span class="message-type">
+                    <span class="material-icons">{{ getMessageTypeIcon(msg.type) }}</span>
+                    {{ msg.type }}
+                  </span>
+                  <span class="timestamp">{{ formatTime(msg.timestamp) }}</span>
+                </div>
+                <div class="item-content">
+                  <strong>{{ msg.subject }}</strong>
+                  <p>{{ msg.content }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </main>
+  </div>
+
+  <!-- Completion Overlay -->
+  @if (state.status === 'completed') {
+    <div class="completion-overlay">
+      <div class="completion-content">
+        <div class="completion-icon">
+          <span class="material-icons">check_circle</span>
+        </div>
+        <h2>Analysis Complete!</h2>
+        <p>{{ findings.length }} findings discovered by 11 AI agents</p>
+        <p class="redirect-text">Redirecting to results...</p>
+        <div class="completion-spinner"></div>
+      </div>
+    </div>
+  }
+</div>

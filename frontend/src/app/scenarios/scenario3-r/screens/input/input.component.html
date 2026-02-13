@@ -1,0 +1,648 @@
+<div class="input-screen">
+  <!-- Header -->
+  <div class="page-header pb-6">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="material-icons text-emerald-600">smart_toy</span>
+          AI Change Impact Analyzer
+        </h1>
+        <p class="text-gray-600 mt-1">Submit a change request to start multi-agent AI analysis</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl font-medium flex items-center gap-2 border border-emerald-200">
+          <span class="material-icons text-lg">psychology</span>
+          <span>8 AI Agents Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-grid">
+    <!-- Left: Quick Start Scenarios -->
+    <aside class="quick-start-container">
+      <div class="quick-start">
+        <h2>
+          <span class="material-icons">flash_on</span>
+          Quick Start Scenarios
+        </h2>
+        <p class="quick-start-desc">Select a pre-configured scenario to see the AI agents in action</p>
+
+        <div class="scenario-cards">
+          @for (scenario of quickScenarios; track scenario.id) {
+            <button
+              class="scenario-card"
+              [style.--accent-color]="scenario.color"
+              (click)="selectQuickScenario(scenario)"
+            >
+              <div class="scenario-icon" [style.background-color]="scenario.color + '15'" [style.color]="scenario.color">
+                <span class="material-icons">{{ scenario.icon }}</span>
+              </div>
+              <div class="scenario-content">
+                <h3>{{ scenario.title }}</h3>
+                <p>{{ scenario.description }}</p>
+              </div>
+              <span class="material-icons arrow">arrow_forward</span>
+            </button>
+          }
+        </div>
+
+        <!-- AI Agents Preview -->
+        <div class="agents-preview">
+          <h3>
+            <span class="material-icons">groups</span>
+            AI Agents That Will Analyze Your Request
+          </h3>
+          <div class="agent-list">
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #059669">
+                <span class="material-icons">hub</span>
+              </span>
+              <span class="agent-name">Orchestrator</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #10b981">
+                <span class="material-icons">account_tree</span>
+              </span>
+              <span class="agent-name">Atlas</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #ef4444">
+                <span class="material-icons">security</span>
+              </span>
+              <span class="agent-name">Sentinel</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #047857">
+                <span class="material-icons">verified_user</span>
+              </span>
+              <span class="agent-name">Auditor</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #f59e0b">
+                <span class="material-icons">analytics</span>
+              </span>
+              <span class="agent-name">Oracle</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #10b981">
+                <span class="material-icons">speed</span>
+              </span>
+              <span class="agent-name">Prophet</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #059669">
+                <span class="material-icons">science</span>
+              </span>
+              <span class="agent-name">Validator</span>
+            </div>
+            <div class="agent-item">
+              <span class="agent-avatar" style="background: #D97706">
+                <span class="material-icons">rocket_launch</span>
+              </span>
+              <span class="agent-name">Navigator</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Change Request Form -->
+    <main class="form-container">
+      <form [formGroup]="changeForm" (ngSubmit)="submitChangeRequest()">
+        <!-- Section 1: Basic Information -->
+        <section class="form-section">
+          <div class="section-header-with-button">
+            <h2>
+              <span class="section-number">1</span>
+              Change Request Details
+            </h2>
+            <button type="button" class="load-demo-btn" (click)="openDemoModal()">
+              <span class="material-icons">cloud_download</span>
+              Load Demo Data
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="title">
+              <span class="material-icons">title</span>
+              Change Title *
+            </label>
+            <input
+              type="text"
+              id="title"
+              formControlName="title"
+              placeholder="e.g., PLC-001 Firmware Security Update"
+              [class.error]="changeForm.get('title')?.touched && changeForm.get('title')?.invalid"
+            />
+            @if (changeForm.get('title')?.touched && changeForm.get('title')?.errors?.['required']) {
+              <span class="error-message">Title is required</span>
+            }
+            @if (changeForm.get('title')?.touched && changeForm.get('title')?.errors?.['minlength']) {
+              <span class="error-message">Title must be at least 10 characters</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="description">
+              <span class="material-icons">description</span>
+              Description *
+            </label>
+            <textarea
+              id="description"
+              formControlName="description"
+              rows="3"
+              placeholder="Describe the change and its purpose..."
+              [class.error]="changeForm.get('description')?.touched && changeForm.get('description')?.invalid"
+            ></textarea>
+            @if (changeForm.get('description')?.touched && changeForm.get('description')?.errors?.['required']) {
+              <span class="error-message">Description is required</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="requestedBy">
+                <span class="material-icons">person</span>
+                Requested By
+              </label>
+              <input type="text" id="requestedBy" formControlName="requestedBy" />
+            </div>
+            <div class="form-group">
+              <label for="department">
+                <span class="material-icons">business</span>
+                Department
+              </label>
+              <input type="text" id="department" formControlName="department" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Target Device -->
+        <section class="form-section">
+          <h2>
+            <span class="section-number">2</span>
+            Target Device
+          </h2>
+
+          <div class="form-group">
+            <label for="targetDevice">
+              <span class="material-icons">memory</span>
+              Select Target Device *
+            </label>
+            <select
+              id="targetDevice"
+              formControlName="targetDeviceId"
+              [class.error]="changeForm.get('targetDeviceId')?.touched && changeForm.get('targetDeviceId')?.invalid"
+            >
+              <option value="">-- Select a device --</option>
+              @for (type of getDeviceTypes(); track type) {
+                <optgroup [label]="type">
+                  @for (device of getDevicesByType(type); track device.id) {
+                    <option [value]="device.id">
+                      {{ device.name }} ({{ device.manufacturer }} {{ device.model }})
+                    </option>
+                  }
+                </optgroup>
+              }
+            </select>
+            @if (changeForm.get('targetDeviceId')?.touched && changeForm.get('targetDeviceId')?.invalid) {
+              <span class="error-message">Please select a target device</span>
+            }
+          </div>
+
+          <!-- Selected Device Card -->
+          @if (selectedDevice) {
+            <div class="device-card">
+              <div class="device-header">
+                <span class="device-type-icon">
+                  <span class="material-icons">
+                    @switch (selectedDevice.type) {
+                      @case ('PLC') { memory }
+                      @case ('SCADA') { dns }
+                      @case ('HMI') { touch_app }
+                      @case ('Gateway') { router }
+                      @case ('RTU') { developer_board }
+                      @default { devices }
+                    }
+                  </span>
+                </span>
+                <div class="device-info">
+                  <h4>{{ selectedDevice.name }}</h4>
+                  <p>{{ selectedDevice.manufacturer }} {{ selectedDevice.model }}</p>
+                </div>
+                <span class="device-status" [style.background-color]="getStatusColor(selectedDevice.status)">
+                  {{ selectedDevice.status }}
+                </span>
+              </div>
+              <div class="device-details">
+                <div class="detail">
+                  <span class="label">Firmware</span>
+                  <span class="value">{{ selectedDevice.firmwareVersion }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Location</span>
+                  <span class="value">{{ selectedDevice.location }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Zone</span>
+                  <span class="value">{{ selectedDevice.zone }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">Criticality</span>
+                  <span class="value criticality" [style.color]="getCriticalityColor(selectedDevice.criticality)">
+                    {{ selectedDevice.criticality | uppercase }}
+                  </span>
+                </div>
+                <div class="detail">
+                  <span class="label">Protocols</span>
+                  <span class="value">{{ selectedDevice.protocols.join(', ') }}</span>
+                </div>
+                <div class="detail">
+                  <span class="label">IP Address</span>
+                  <span class="value mono">{{ selectedDevice.ipAddress }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Technical Analysis Preview -->
+            <div class="technical-preview">
+              <!-- Known Vulnerabilities Panel -->
+              <div class="preview-panel vulnerabilities-panel">
+                <div class="panel-header">
+                  <span class="material-icons">security</span>
+                  <h4>Known Vulnerabilities</h4>
+                  @if (selectedDeviceVulnerabilities.length > 0) {
+                    <span class="vuln-badge critical">{{ selectedDeviceVulnerabilities.length }}</span>
+                  } @else {
+                    <span class="vuln-badge clean">None</span>
+                  }
+                </div>
+                @if (selectedDeviceVulnerabilities.length > 0) {
+                  <div class="vuln-summary">
+                    <div class="cvss-score">
+                      <span class="score-value" [class.critical]="getTotalCVSSScore() >= 9" [class.high]="getTotalCVSSScore() >= 7 && getTotalCVSSScore() < 9" [class.medium]="getTotalCVSSScore() >= 4 && getTotalCVSSScore() < 7">
+                        {{ getTotalCVSSScore().toFixed(1) }}
+                      </span>
+                      <span class="score-label">Max CVSS</span>
+                    </div>
+                    <div class="severity-breakdown">
+                      @if (getVulnerabilitySeverityCount('critical') > 0) {
+                        <span class="severity-item critical">
+                          <span class="dot"></span>
+                          {{ getVulnerabilitySeverityCount('critical') }} Critical
+                        </span>
+                      }
+                      @if (getVulnerabilitySeverityCount('high') > 0) {
+                        <span class="severity-item high">
+                          <span class="dot"></span>
+                          {{ getVulnerabilitySeverityCount('high') }} High
+                        </span>
+                      }
+                      @if (getVulnerabilitySeverityCount('medium') > 0) {
+                        <span class="severity-item medium">
+                          <span class="dot"></span>
+                          {{ getVulnerabilitySeverityCount('medium') }} Medium
+                        </span>
+                      }
+                      @if (getVulnerabilitySeverityCount('low') > 0) {
+                        <span class="severity-item low">
+                          <span class="dot"></span>
+                          {{ getVulnerabilitySeverityCount('low') }} Low
+                        </span>
+                      }
+                    </div>
+                  </div>
+                  <div class="vuln-list">
+                    @for (vuln of selectedDeviceVulnerabilities.slice(0, 3); track vuln.cveId) {
+                      <div class="vuln-item">
+                        <span class="cve-id">{{ vuln.cveId }}</span>
+                        <span class="vuln-title">{{ vuln.title }}</span>
+                        <span class="vuln-cvss" [class]="vuln.severity">{{ vuln.cvssScore.toFixed(1) }}</span>
+                      </div>
+                    }
+                    @if (selectedDeviceVulnerabilities.length > 3) {
+                      <div class="vuln-more">+{{ selectedDeviceVulnerabilities.length - 3 }} more vulnerabilities</div>
+                    }
+                  </div>
+                } @else {
+                  <div class="vuln-clean">
+                    <span class="material-icons">verified</span>
+                    <span>No known vulnerabilities detected</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Connected Devices Panel -->
+              <div class="preview-panel connected-panel">
+                <div class="panel-header">
+                  <span class="material-icons">device_hub</span>
+                  <h4>Connected Devices</h4>
+                  <span class="connected-count">{{ connectedDevices.length }} devices</span>
+                </div>
+                <div class="connected-grid">
+                  @for (device of connectedDevices.slice(0, 6); track device.id) {
+                    <div class="connected-device" [class.critical]="device.criticality === 'critical'" [class.high]="device.criticality === 'high'">
+                      <span class="device-icon">
+                        <span class="material-icons">
+                          @switch (device.type) {
+                            @case ('PLC') { memory }
+                            @case ('SCADA') { dns }
+                            @case ('HMI') { touch_app }
+                            @case ('Gateway') { router }
+                            @case ('RTU') { developer_board }
+                            @case ('Sensor') { sensors }
+                            @default { devices }
+                          }
+                        </span>
+                      </span>
+                      <span class="device-name">{{ device.name }}</span>
+                      <span class="device-type">{{ device.type }}</span>
+                    </div>
+                  }
+                </div>
+                @if (connectedDevices.length > 6) {
+                  <div class="connected-more">+{{ connectedDevices.length - 6 }} more devices in topology</div>
+                }
+              </div>
+
+              <!-- Analysis Scope Panel -->
+              <div class="preview-panel scope-panel">
+                <div class="panel-header">
+                  <span class="material-icons">analytics</span>
+                  <h4>Analysis Scope Estimate</h4>
+                </div>
+                <div class="scope-metrics">
+                  <div class="scope-metric">
+                    <span class="metric-icon">
+                      <span class="material-icons">devices</span>
+                    </span>
+                    <div class="metric-content">
+                      <span class="metric-value">{{ analysisScope.estimatedDevices }}</span>
+                      <span class="metric-label">Devices to Analyze</span>
+                    </div>
+                  </div>
+                  <div class="scope-metric">
+                    <span class="metric-icon">
+                      <span class="material-icons">schedule</span>
+                    </span>
+                    <div class="metric-content">
+                      <span class="metric-value">{{ analysisScope.estimatedDuration }}</span>
+                      <span class="metric-label">Est. Duration</span>
+                    </div>
+                  </div>
+                  <div class="scope-metric">
+                    <span class="metric-icon risk" [class]="analysisScope.riskLevel">
+                      <span class="material-icons">warning</span>
+                    </span>
+                    <div class="metric-content">
+                      <span class="metric-value risk-level" [class]="analysisScope.riskLevel">{{ analysisScope.riskLevel | uppercase }}</span>
+                      <span class="metric-label">Initial Risk Level</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="compliance-tags">
+                  <span class="compliance-label">Compliance Standards:</span>
+                  <div class="tags">
+                    @for (standard of analysisScope.complianceStandards; track standard) {
+                      <span class="compliance-tag">{{ standard }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- Section 3: Change Type & Version -->
+        <section class="form-section">
+          <h2>
+            <span class="section-number">3</span>
+            Change Type & Version
+          </h2>
+
+          <div class="form-group">
+            <label>
+              <span class="material-icons">category</span>
+              Change Type *
+            </label>
+            <div class="change-type-grid">
+              @for (type of changeTypes; track type.value) {
+                <label class="change-type-option" [class.selected]="changeForm.get('changeType')?.value === type.value">
+                  <input type="radio" formControlName="changeType" [value]="type.value" />
+                  <span class="material-icons">{{ type.icon }}</span>
+                  <span>{{ type.label }}</span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="currentVersion">
+                <span class="material-icons">history</span>
+                Current Version
+              </label>
+              <input type="text" id="currentVersion" formControlName="currentVersion" placeholder="e.g., 2.9.2" />
+            </div>
+            <div class="form-group">
+              <label for="targetVersion">
+                <span class="material-icons">upgrade</span>
+                Target Version
+              </label>
+              <input type="text" id="targetVersion" formControlName="targetVersion" placeholder="e.g., 2.9.4" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Priority & Scheduling -->
+        <section class="form-section">
+          <h2>
+            <span class="section-number">4</span>
+            Priority & Scheduling
+          </h2>
+
+          <div class="form-group">
+            <label>
+              <span class="material-icons">priority_high</span>
+              Priority *
+            </label>
+            <div class="priority-grid">
+              @for (p of priorities; track p.value) {
+                <label class="priority-option" [class.selected]="changeForm.get('priority')?.value === p.value">
+                  <input type="radio" formControlName="priority" [value]="p.value" />
+                  <span class="priority-indicator" [style.background-color]="p.color"></span>
+                  <div class="priority-text">
+                    <span class="priority-label">{{ p.label }}</span>
+                    <span class="priority-desc">{{ p.description }}</span>
+                  </div>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span class="material-icons">schedule</span>
+              Deployment Window *
+            </label>
+            <div class="window-options">
+              @for (window of maintenanceWindows; track window.value) {
+                <label class="window-option" [class.selected]="changeForm.get('preferredWindow')?.value === window.value">
+                  <input type="radio" formControlName="preferredWindow" [value]="window.value" />
+                  <span class="window-label">{{ window.label }}</span>
+                  <span class="window-desc">{{ window.description }}</span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="justification">
+              <span class="material-icons">assignment</span>
+              Business Justification *
+            </label>
+            <textarea
+              id="justification"
+              formControlName="businessJustification"
+              rows="3"
+              placeholder="Explain why this change is necessary..."
+              [class.error]="changeForm.get('businessJustification')?.touched && changeForm.get('businessJustification')?.invalid"
+            ></textarea>
+            @if (changeForm.get('businessJustification')?.touched && changeForm.get('businessJustification')?.invalid) {
+              <span class="error-message">Business justification is required</span>
+            }
+          </div>
+        </section>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <span class="spinner"></span>
+              <span>Starting AI Analysis...</span>
+            } @else {
+              <span class="material-icons">smart_toy</span>
+              <span>Start AI Analysis</span>
+              <span class="material-icons arrow">arrow_forward</span>
+            }
+          </button>
+          <p class="submit-hint">
+            <span class="material-icons">info</span>
+            8 AI agents will analyze your change request in real-time
+          </p>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Demo Data Modal -->
+  @if (showDemoDataModal) {
+    <div class="modal-overlay" (click)="closeDemoModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>
+            <span class="material-icons">cloud_download</span>
+            Load Demo Data
+          </h2>
+          <button class="close-btn" (click)="closeDemoModal()">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-description">Select a demo scenario to automatically populate the form with predefined data</p>
+
+          <!-- Outcome Filter Buttons -->
+          <div class="outcome-filters">
+            <button
+              class="outcome-filter-btn"
+              [class.active]="selectedOutcomeFilter === 'all'"
+              (click)="setOutcomeFilter('all')"
+            >
+              <span class="filter-label">All Scenarios</span>
+              <span class="filter-count">{{ getOutcomeCount('all') }}</span>
+            </button>
+            <button
+              class="outcome-filter-btn approved"
+              [class.active]="selectedOutcomeFilter === 'approved'"
+              (click)="setOutcomeFilter('approved')"
+            >
+              <span class="material-icons">check_circle</span>
+              <span class="filter-label">Approved</span>
+              <span class="filter-count">{{ getOutcomeCount('approved') }}</span>
+            </button>
+            <button
+              class="outcome-filter-btn rejected"
+              [class.active]="selectedOutcomeFilter === 'rejected'"
+              (click)="setOutcomeFilter('rejected')"
+            >
+              <span class="material-icons">cancel</span>
+              <span class="filter-label">Rejected</span>
+              <span class="filter-count">{{ getOutcomeCount('rejected') }}</span>
+            </button>
+            <button
+              class="outcome-filter-btn mixed"
+              [class.active]="selectedOutcomeFilter === 'mixed'"
+              (click)="setOutcomeFilter('mixed')"
+            >
+              <span class="material-icons">warning</span>
+              <span class="filter-label">Mixed</span>
+              <span class="filter-count">{{ getOutcomeCount('mixed') }}</span>
+            </button>
+            <button
+              class="outcome-filter-btn pending"
+              [class.active]="selectedOutcomeFilter === 'pending'"
+              (click)="setOutcomeFilter('pending')"
+            >
+              <span class="material-icons">schedule</span>
+              <span class="filter-label">Pending</span>
+              <span class="filter-count">{{ getOutcomeCount('pending') }}</span>
+            </button>
+          </div>
+
+          <div class="demo-scenarios-list">
+            @if (filteredDemoScenarios.length > 0) {
+              @for (demo of filteredDemoScenarios; track demo.id) {
+                <button
+                  class="demo-scenario-item"
+                  (click)="loadDemoData(demo)"
+                >
+                  <div class="demo-scenario-content">
+                    <div class="demo-scenario-header">
+                      <h3>{{ demo.name }}</h3>
+                      <span class="status-badge" [ngClass]="'status-' + demo.outcome">
+                        {{ demo.outcome | uppercase }}
+                      </span>
+                    </div>
+                    <p class="demo-scenario-description">{{ demo.description }}</p>
+                    <div class="demo-scenario-meta">
+                      <span class="meta-item">
+                        <span class="material-icons">memory</span>
+                        {{ demo.deviceType }}
+                      </span>
+                      <span class="meta-item">
+                        <span class="material-icons">category</span>
+                        {{ demo.changeTypeLabel }}
+                      </span>
+                      <span class="meta-item">
+                        <span class="material-icons">priority_high</span>
+                        {{ demo.priorityLabel }}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="material-icons arrow">arrow_forward</span>
+                </button>
+              }
+            } @else {
+              <div class="empty-state">
+                <span class="material-icons">search_off</span>
+                <p>No scenarios found for this outcome</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

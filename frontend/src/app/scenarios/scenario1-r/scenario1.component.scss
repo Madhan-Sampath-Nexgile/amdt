@@ -1,0 +1,5 @@
+// Scenario 1 Container - Dashboard Reference Design
+.scenario-container {
+  // No padding here - child components handle their own spacing
+  min-height: calc(100vh - 80px);
+}

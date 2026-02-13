@@ -1,0 +1,1952 @@
+<div class="results-screen" *ngIf="report">
+  <!-- Header -->
+  <div class="page-header pb-6">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="material-icons text-green-600">analytics</span>
+          AI Analysis Complete
+        </h1>
+        <p class="text-gray-600 mt-1">{{ changeRequest?.title || 'Change Request Analysis' }}</p>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <button class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300 font-medium flex items-center gap-2" (click)="exportReport('pdf')">
+          <span class="material-icons text-lg">picture_as_pdf</span>
+          Export PDF
+        </button>
+        <button class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300 font-medium flex items-center gap-2" (click)="exportReport('excel')">
+          <span class="material-icons text-lg">table_chart</span>
+          Export Excel
+        </button>
+        <button class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-green-200 transition-all duration-300 flex items-center gap-2 font-medium" (click)="startNewAnalysis()">
+          <span class="material-icons text-lg">add</span>
+          New Analysis
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decision Banner -->
+  <div class="decision-banner" [class]="getApprovalClass()">
+    <div class="decision-icon">
+      <span class="material-icons">{{ getApprovalIcon() }}</span>
+    </div>
+    <div class="decision-content">
+      <h2>{{ getApprovalText() }}</h2>
+      <p>{{ report.decision.rationale }}</p>
+    </div>
+    <div class="decision-meta">
+      <span class="confidence">
+        <span class="material-icons">verified</span>
+        {{ report.decision.confidence | number:'1.0-0' }}% Confidence
+      </span>
+      <span class="timestamp">
+        <span class="material-icons">schedule</span>
+        {{ report.generatedAt | date:'medium' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- View Tabs -->
+  <div class="view-tabs">
+    <button
+      class="view-tab"
+      [class.active]="activeView === 'executive'"
+      (click)="setActiveView('executive')"
+    >
+      <span class="material-icons">corporate_fare</span>
+      <div class="tab-content">
+        <span class="tab-title">Executive Summary</span>
+        <span class="tab-subtitle">For CXOs & Leadership</span>
+      </div>
+    </button>
+    <button
+      class="view-tab"
+      [class.active]="activeView === 'process'"
+      (click)="setActiveView('process')"
+    >
+      <span class="material-icons">timeline</span>
+      <div class="tab-content">
+        <span class="tab-title">Process Summary</span>
+        <span class="tab-subtitle">Complete Analysis Journey</span>
+      </div>
+    </button>
+    <button
+      class="view-tab"
+      [class.active]="activeView === 'technical'"
+      (click)="setActiveView('technical')"
+    >
+      <span class="material-icons">engineering</span>
+      <div class="tab-content">
+        <span class="tab-title">Technical Analysis</span>
+        <span class="tab-subtitle">For Engineers & Architects</span>
+      </div>
+    </button>
+    <button
+      class="view-tab"
+      [class.active]="activeView === 'business'"
+      (click)="setActiveView('business')"
+    >
+      <span class="material-icons">trending_up</span>
+      <div class="tab-content">
+        <span class="tab-title">Business Impact</span>
+        <span class="tab-subtitle">For Analysts & Stakeholders</span>
+      </div>
+    </button>
+    <button
+      class="view-tab"
+      [class.active]="activeView === 'sustainability'"
+      (click)="setActiveView('sustainability')"
+    >
+      <span class="material-icons">eco</span>
+      <div class="tab-content">
+        <span class="tab-title">Sustainability & ESG</span>
+        <span class="tab-subtitle">Environmental Impact</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- View Content -->
+  <div class="view-content">
+    <!-- Process Summary View -->
+    @if (activeView === 'process') {
+      <div class="process-view">
+        <!-- Overview Section -->
+        <div class="process-section process-overview">
+          <h3>
+            <span class="material-icons">summarize</span>
+            Analysis Process Overview
+          </h3>
+          <p class="process-intro">
+            This AI-powered change impact analysis leveraged 8 specialized agents working in parallel to comprehensively evaluate
+            the proposed change across security, compliance, operational, and business dimensions. The analysis completed in
+            <strong>{{ analysisMetrics.processingTime }}</strong>, processing <strong>{{ analysisMetrics.totalFindings }}</strong> findings
+            through <strong>{{ analysisMetrics.totalToolCalls }}</strong> tool executions, ultimately reaching a
+            <strong class="decision-highlight">{{ getApprovalText() }}</strong> decision with
+            <strong>{{ report.decision.confidence }}% confidence</strong>.
+          </p>
+        </div>
+
+        <!-- Workflow Timeline -->
+        <div class="process-section">
+          <h3>
+            <span class="material-icons">timeline</span>
+            Analysis Workflow Timeline
+          </h3>
+          <div class="workflow-timeline">
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">input</span>
+                <span class="phase-number">1</span>
+              </div>
+              <div class="phase-content">
+                <h4>Change Proposal Intake</h4>
+                <p>Captured and analyzed the change request from {{ changeRequest?.requestedBy || 'engineer' }}</p>
+                <div class="phase-details">
+                  <div class="detail-item">
+                    <span class="label">Target Device:</span>
+                    <span class="value">{{ changeRequest?.targetDeviceName }} ({{ changeRequest?.targetDeviceType }})</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Change Type:</span>
+                    <span class="value">{{ changeRequest?.changeType?.replace('_', ' ') | titlecase }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Priority:</span>
+                    <span class="value priority" [class]="'priority-' + changeRequest?.priority">{{ changeRequest?.priority | uppercase }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">hub</span>
+                <span class="phase-number">2</span>
+              </div>
+              <div class="phase-content">
+                <h4>Orchestration & Agent Coordination</h4>
+                <p>Impact Orchestrator coordinated {{ report.agentContributions.length }} AI agents to perform parallel analysis</p>
+                <div class="agent-summary-grid">
+                  @for (contrib of report.agentContributions; track contrib.agentId) {
+                    <div class="agent-summary-card">
+                      <div class="agent-avatar-small" [style.background-color]="getAgentDefinition(contrib.agentId).color">
+                        <span class="material-icons">{{ getAgentDefinition(contrib.agentId).avatar }}</span>
+                      </div>
+                      <span class="agent-name-small">{{ getAgentDefinition(contrib.agentId).name }}</span>
+                      <span class="finding-count">{{ contrib.findingsCount }} findings</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">account_tree</span>
+                <span class="phase-number">3</span>
+              </div>
+              <div class="phase-content">
+                <h4>Dependency Discovery & Impact Mapping</h4>
+                <p>Identified all systems affected by the proposed change and calculated the blast radius</p>
+                <div class="impact-metrics-grid">
+                  <div class="impact-metric">
+                    <span class="metric-value">{{ report.technicalAnalysis.dependencies.length }}</span>
+                    <span class="metric-label">Dependencies Identified</span>
+                  </div>
+                  <div class="impact-metric">
+                    <span class="metric-value">{{ report.technicalAnalysis.vulnerabilities.length }}</span>
+                    <span class="metric-label">Security Checks</span>
+                  </div>
+                  <div class="impact-metric">
+                    <span class="metric-value">{{ report.technicalAnalysis.complianceViolations.length }}</span>
+                    <span class="metric-label">Compliance Issues</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">security</span>
+                <span class="phase-number">4</span>
+              </div>
+              <div class="phase-content">
+                <h4>Security & Vulnerability Analysis</h4>
+                <p>Scanned for potential security vulnerabilities and attack surface changes</p>
+                <div class="vulnerability-summary">
+                  <div class="vuln-count critical" *ngIf="getVulnerabilitySeverityCount('critical') > 0">
+                    <span class="count">{{ getVulnerabilitySeverityCount('critical') }}</span>
+                    <span class="severity">Critical</span>
+                  </div>
+                  <div class="vuln-count high" *ngIf="getVulnerabilitySeverityCount('high') > 0">
+                    <span class="count">{{ getVulnerabilitySeverityCount('high') }}</span>
+                    <span class="severity">High</span>
+                  </div>
+                  <div class="vuln-count medium" *ngIf="getVulnerabilitySeverityCount('medium') > 0">
+                    <span class="count">{{ getVulnerabilitySeverityCount('medium') }}</span>
+                    <span class="severity">Medium</span>
+                  </div>
+                  <div class="vuln-count low" *ngIf="getVulnerabilitySeverityCount('low') > 0">
+                    <span class="count">{{ getVulnerabilitySeverityCount('low') }}</span>
+                    <span class="severity">Low</span>
+                  </div>
+                  @if (report.technicalAnalysis.vulnerabilities.length === 0) {
+                    <div class="no-vulnerabilities">
+                      <span class="material-icons">check_circle</span>
+                      <span>No vulnerabilities detected</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">assessment</span>
+                <span class="phase-number">5</span>
+              </div>
+              <div class="phase-content">
+                <h4>Risk Quantification & Scoring</h4>
+                <p>Calculated multi-dimensional risk scores across all impact categories</p>
+                <div class="risk-dimensions">
+                  <div class="risk-dimension">
+                    <span class="dimension-name">Overall Risk Score</span>
+                    <div class="risk-bar-container">
+                      <div class="risk-bar" [style.width.%]="report.executiveSummary.overallRiskScore" [class]="getRiskLevel()"></div>
+                    </div>
+                    <span class="risk-value">{{ report.executiveSummary.overallRiskScore }}/100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">science</span>
+                <span class="phase-number">6</span>
+              </div>
+              <div class="phase-content">
+                <h4>Test Plan Generation</h4>
+                <p>Created comprehensive test plan covering all predicted impacts</p>
+                <div class="test-stats">
+                  <div class="test-stat">
+                    <span class="material-icons">fact_check</span>
+                    <div class="test-stat-content">
+                      <span class="test-stat-value">{{ report.technicalAnalysis.testPlan.totalTests }}</span>
+                      <span class="test-stat-label">Test Cases</span>
+                    </div>
+                  </div>
+                  <div class="test-stat">
+                    <span class="material-icons">schedule</span>
+                    <div class="test-stat-content">
+                      <span class="test-stat-value">{{ report.technicalAnalysis.testPlan.estimatedDuration }}</span>
+                      <span class="test-stat-label">Duration</span>
+                    </div>
+                  </div>
+                  <div class="test-stat">
+                    <span class="material-icons">verified</span>
+                    <div class="test-stat-content">
+                      <span class="test-stat-value">{{ report.technicalAnalysis.testPlan.coverage }}%</span>
+                      <span class="test-stat-label">Coverage</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed">
+              <div class="phase-marker">
+                <span class="material-icons">rocket_launch</span>
+                <span class="phase-number">7</span>
+              </div>
+              <div class="phase-content">
+                <h4>Deployment Planning & Strategy</h4>
+                <p>Generated deployment plan with rollback procedures and monitoring requirements</p>
+                <div class="deployment-summary-inline">
+                  <div class="deployment-item">
+                    <span class="material-icons">layers</span>
+                    <span class="deployment-text">{{ report.technicalAnalysis.deploymentPlan.steps.length }} deployment steps</span>
+                  </div>
+                  <div class="deployment-item">
+                    <span class="material-icons">timer</span>
+                    <span class="deployment-text">{{ report.technicalAnalysis.deploymentPlan.estimatedTotalDuration }} total duration</span>
+                  </div>
+                  <div class="deployment-item">
+                    <span class="material-icons">undo</span>
+                    <span class="deployment-text">{{ report.technicalAnalysis.deploymentPlan.rollbackTime }} rollback time</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-phase completed final">
+              <div class="phase-marker">
+                <span class="material-icons">{{ getApprovalIcon() }}</span>
+                <span class="phase-number">8</span>
+              </div>
+              <div class="phase-content">
+                <h4>Final Decision & Recommendation</h4>
+                <p>Based on comprehensive analysis, the system rendered its final decision</p>
+                <div class="final-decision-box" [class]="getApprovalClass()">
+                  <div class="decision-badge">
+                    <span class="material-icons">{{ getApprovalIcon() }}</span>
+                    <span class="decision-text">{{ getApprovalText() }}</span>
+                  </div>
+                  <div class="decision-confidence">
+                    <span class="confidence-label">Decision Confidence:</span>
+                    <span class="confidence-value">{{ report.decision.confidence }}%</span>
+                  </div>
+                  <p class="decision-rationale">{{ report.decision.rationale }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent Contributions Detail -->
+        <div class="process-section">
+          <h3>
+            <span class="material-icons">smart_toy</span>
+            AI Agent Contributions & Activities
+          </h3>
+          <p class="section-description">
+            Each specialized AI agent performed specific analysis tasks, contributing unique insights to the overall assessment.
+          </p>
+          <div class="agent-contributions-detail">
+            @for (contrib of report.agentContributions; track contrib.agentId) {
+              <div class="agent-contribution-card">
+                <div class="agent-card-header">
+                  <div class="agent-avatar-large" [style.background-color]="getAgentDefinition(contrib.agentId).color">
+                    <span class="material-icons">{{ getAgentDefinition(contrib.agentId).avatar }}</span>
+                  </div>
+                  <div class="agent-card-info">
+                    <h4>{{ getAgentDefinition(contrib.agentId).name }}</h4>
+                    <p class="agent-role">{{ getAgentDefinition(contrib.agentId).role }}</p>
+                  </div>
+                  <div class="agent-stats-inline">
+                    <div class="stat-inline">
+                      <span class="material-icons">search</span>
+                      <span class="stat-value">{{ contrib.findingsCount }}</span>
+                      <span class="stat-label">Findings</span>
+                    </div>
+                    <div class="stat-inline">
+                      <span class="material-icons">build</span>
+                      <span class="stat-value">{{ contrib.toolCallsCount }}</span>
+                      <span class="stat-label">Tools</span>
+                    </div>
+                    <div class="stat-inline">
+                      <span class="material-icons">schedule</span>
+                      <span class="stat-value mono">{{ contrib.processingTime }}</span>
+                      <span class="stat-label">Time</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="agent-card-body">
+                  <div class="agent-purpose">
+                    <span class="purpose-label">Purpose:</span>
+                    <span class="purpose-text">{{ getAgentDefinition(contrib.agentId).description }}</span>
+                  </div>
+                  <div class="agent-capabilities">
+                    <span class="capabilities-label">Key Capabilities:</span>
+                    <ul class="capabilities-list">
+                      @for (capability of getAgentDefinition(contrib.agentId).capabilities; track capability) {
+                        <li>{{ capability }}</li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Tools & Executions -->
+        <div class="process-section">
+          <h3>
+            <span class="material-icons">construction</span>
+            Tools Executed & Operations Performed
+          </h3>
+          <p class="section-description">
+            During the analysis, agents executed {{ analysisMetrics.totalToolCalls }} tool calls to gather data,
+            perform simulations, query databases, and validate configurations.
+          </p>
+          <div class="tools-grid">
+            <div class="tool-category-card">
+              <div class="tool-category-header">
+                <span class="material-icons">storage</span>
+                <h4>Database Queries</h4>
+              </div>
+              <ul class="tool-list">
+                <li>Device Relationship Graph Traversal</li>
+                <li>Configuration History Lookup</li>
+                <li>Compliance Requirements Query</li>
+                <li>Historical Change Data Retrieval</li>
+              </ul>
+              <div class="tool-count">
+                <span class="count">{{ Math.floor(analysisMetrics.totalToolCalls * 0.3) }}</span>
+                <span class="label">queries</span>
+              </div>
+            </div>
+
+            <div class="tool-category-card">
+              <div class="tool-category-header">
+                <span class="material-icons">shield</span>
+                <h4>Security Scans</h4>
+              </div>
+              <ul class="tool-list">
+                <li>CVE Database Lookup</li>
+                <li>Port & Service Enumeration</li>
+                <li>Authentication Policy Check</li>
+                <li>Network Exposure Analysis</li>
+              </ul>
+              <div class="tool-count">
+                <span class="count">{{ Math.floor(analysisMetrics.totalToolCalls * 0.25) }}</span>
+                <span class="label">scans</span>
+              </div>
+            </div>
+
+            <div class="tool-category-card">
+              <div class="tool-category-header">
+                <span class="material-icons">memory</span>
+                <h4>Simulations</h4>
+              </div>
+              <ul class="tool-list">
+                <li>Configuration Change Simulation</li>
+                <li>Behavior Prediction Model</li>
+                <li>Performance Impact Analysis</li>
+                <li>Failure Scenario Testing</li>
+              </ul>
+              <div class="tool-count">
+                <span class="count">{{ Math.floor(analysisMetrics.totalToolCalls * 0.2) }}</span>
+                <span class="label">simulations</span>
+              </div>
+            </div>
+
+            <div class="tool-category-card">
+              <div class="tool-category-header">
+                <span class="material-icons">gavel</span>
+                <h4>Compliance Checks</h4>
+              </div>
+              <ul class="tool-list">
+                <li>Regulatory Framework Validation</li>
+                <li>Audit Trail Verification</li>
+                <li>GxP Status Assessment</li>
+                <li>Standards Compliance Check</li>
+              </ul>
+              <div class="tool-count">
+                <span class="count">{{ Math.floor(analysisMetrics.totalToolCalls * 0.15) }}</span>
+                <span class="label">checks</span>
+              </div>
+            </div>
+
+            <div class="tool-category-card">
+              <div class="tool-category-header">
+                <span class="material-icons">calculate</span>
+                <h4>Risk Calculations</h4>
+              </div>
+              <ul class="tool-list">
+                <li>Multi-dimensional Risk Scoring</li>
+                <li>Probability Assessment</li>
+                <li>Financial Impact Estimation</li>
+                <li>Severity Classification</li>
+              </ul>
+              <div class="tool-count">
+                <span class="count">{{ Math.floor(analysisMetrics.totalToolCalls * 0.1) }}</span>
+                <span class="label">calculations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Insights & Achievements -->
+        <div class="process-section">
+          <h3>
+            <span class="material-icons">insights</span>
+            Key Insights & Achievements
+          </h3>
+          <div class="insights-grid">
+            <div class="insight-card success">
+              <div class="insight-icon">
+                <span class="material-icons">verified</span>
+              </div>
+              <div class="insight-content">
+                <h4>Comprehensive Coverage</h4>
+                <p>Analyzed {{ report.technicalAnalysis.dependencies.length }} system dependencies,
+                {{ report.technicalAnalysis.vulnerabilities.length }} security aspects, and
+                {{ report.technicalAnalysis.complianceViolations.length }} compliance requirements for complete impact assessment.</p>
+              </div>
+            </div>
+
+            <div class="insight-card success">
+              <div class="insight-icon">
+                <span class="material-icons">speed</span>
+              </div>
+              <div class="insight-content">
+                <h4>Rapid Analysis</h4>
+                <p>Completed entire analysis in {{ analysisMetrics.processingTime }}, which would have taken 8-16 hours manually,
+                achieving a <strong>95% time reduction</strong> while maintaining superior accuracy.</p>
+              </div>
+            </div>
+
+            <div class="insight-card success">
+              <div class="insight-icon">
+                <span class="material-icons">psychology</span>
+              </div>
+              <div class="insight-content">
+                <h4>AI-Powered Intelligence</h4>
+                <p>Leveraged {{ formatTokens(analysisMetrics.tokensProcessed) }} tokens of AI processing across
+                {{ report.agentContributions.length }} specialized agents to deliver human-level reasoning with machine speed.</p>
+              </div>
+            </div>
+
+            <div class="insight-card warning" *ngIf="report.decision.approval === 'rejected'">
+              <div class="insight-icon">
+                <span class="material-icons">warning</span>
+              </div>
+              <div class="insight-content">
+                <h4>Risk Prevention</h4>
+                <p>Identified critical risks that would have caused production failures if deployed.
+                This analysis prevented potential downtime and security incidents.</p>
+              </div>
+            </div>
+
+            <div class="insight-card info">
+              <div class="insight-icon">
+                <span class="material-icons">school</span>
+              </div>
+              <div class="insight-content">
+                <h4>Continuous Learning</h4>
+                <p>All findings and predictions are fed back into the AI models to continuously improve
+                accuracy for future change analyses in your facility.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Outcomes Summary -->
+        <div class="process-section final-outcomes">
+          <h3>
+            <span class="material-icons">flag</span>
+            Final Outcomes & Next Steps
+          </h3>
+          <div class="outcomes-summary-box">
+            <div class="outcome-primary">
+              <div class="outcome-badge" [class]="getApprovalClass()">
+                <span class="material-icons">{{ getApprovalIcon() }}</span>
+                <span class="outcome-text">{{ getApprovalText() }}</span>
+              </div>
+              <div class="outcome-confidence">
+                <div class="confidence-bar">
+                  <div class="confidence-fill" [style.width.%]="report.decision.confidence"></div>
+                </div>
+                <span class="confidence-text">{{ report.decision.confidence }}% Confidence</span>
+              </div>
+            </div>
+
+            <div class="outcome-details">
+              <div class="outcome-detail-item">
+                <span class="detail-label">Analysis Completed:</span>
+                <span class="detail-value">{{ report.generatedAt | date:'medium' }}</span>
+              </div>
+              <div class="outcome-detail-item">
+                <span class="detail-label">Processing Time:</span>
+                <span class="detail-value mono">{{ analysisMetrics.processingTime }}</span>
+              </div>
+              <div class="outcome-detail-item">
+                <span class="detail-label">Total Findings:</span>
+                <span class="detail-value">{{ analysisMetrics.totalFindings }}</span>
+              </div>
+              <div class="outcome-detail-item">
+                <span class="detail-label">Risk Score:</span>
+                <span class="detail-value" [class]="getRiskLevel()">{{ report.executiveSummary.overallRiskScore }}/100</span>
+              </div>
+            </div>
+
+            <div class="outcome-rationale">
+              <h4>Decision Rationale</h4>
+              <p>{{ report.decision.rationale }}</p>
+            </div>
+
+            @if (report.executiveSummary.recommendations.length > 0) {
+              <div class="outcome-recommendations">
+                <h4>Top Recommendations</h4>
+                <div class="rec-list-compact">
+                  @for (rec of report.executiveSummary.recommendations.slice(0, 3); track rec.id) {
+                    <div class="rec-item-compact" [class]="getPriorityClass(rec.priority)">
+                      <span class="rec-priority-badge">{{ rec.priority }}</span>
+                      <span class="rec-text-compact">{{ rec.text }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (report.decision.conditions && report.decision.conditions.length > 0) {
+              <div class="outcome-conditions">
+                <h4>
+                  <span class="material-icons">checklist</span>
+                  Required Conditions Before Deployment
+                </h4>
+                <ul class="conditions-compact">
+                  @for (condition of report.decision.conditions; track condition) {
+                    <li>{{ condition }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <div class="outcome-actions">
+              <h4>Recommended Next Steps</h4>
+              <ol class="next-steps-list">
+                @if (report.decision.approval === 'approved' || report.decision.approval === 'approved-with-conditions') {
+                  <li>Review and validate the comprehensive test plan ({{ report.technicalAnalysis.testPlan.totalTests }} test cases)</li>
+                  @if (report.decision.conditions && report.decision.conditions.length > 0) {
+                    <li>Complete all required conditions listed above before deployment</li>
+                  }
+                  <li>Execute the deployment plan following the recommended {{ report.technicalAnalysis.deploymentPlan.steps.length }}-step sequence</li>
+                  <li>Monitor system behavior post-deployment against predicted impacts</li>
+                  <li>Keep rollback plan ready ({{ report.technicalAnalysis.deploymentPlan.rollbackTime }} rollback time)</li>
+                } @else if (report.decision.approval === 'rejected') {
+                  <li>Review and address the critical issues identified in the security and risk analysis</li>
+                  <li>Implement recommended mitigations before resubmitting the change request</li>
+                  <li>Consider alternative approaches that minimize security and operational risks</li>
+                  <li>Consult with security and compliance teams before proceeding</li>
+                } @else {
+                  <li>Escalate to senior management and technical leadership for review</li>
+                  <li>Conduct additional risk assessment with stakeholder input</li>
+                  <li>Gather more data on uncertain impact areas</li>
+                  <li>Consider phased implementation approach to minimize risk</li>
+                }
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data & Metrics Summary -->
+        <div class="process-section">
+          <h3>
+            <span class="material-icons">analytics</span>
+            Comprehensive Data & Metrics Summary
+          </h3>
+          <div class="data-summary-grid">
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">smart_toy</span>
+                AI Processing Metrics
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">AI Agents Deployed:</span>
+                  <span class="data-value">{{ analysisMetrics.totalAgents }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Tokens Processed:</span>
+                  <span class="data-value">{{ formatTokens(analysisMetrics.tokensProcessed) }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Tool Calls Executed:</span>
+                  <span class="data-value">{{ analysisMetrics.totalToolCalls }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Processing Time:</span>
+                  <span class="data-value mono">{{ analysisMetrics.processingTime }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">search</span>
+                Analysis Findings
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">Total Findings:</span>
+                  <span class="data-value">{{ analysisMetrics.totalFindings }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Security Issues:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.vulnerabilities.length }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Compliance Violations:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.complianceViolations.length }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">System Dependencies:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.dependencies.length }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">assessment</span>
+                Risk Assessment
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">Overall Risk Score:</span>
+                  <span class="data-value" [class]="getRiskLevel()">{{ report.executiveSummary.overallRiskScore }}/100</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Risk Level:</span>
+                  <span class="data-value" [class]="getRiskLevel()">{{ getRiskLevel() | uppercase }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Critical Findings:</span>
+                  <span class="data-value">{{ report.executiveSummary.keyFindings.length }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Recommendations:</span>
+                  <span class="data-value">{{ report.executiveSummary.recommendations.length }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">science</span>
+                Testing & Deployment
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">Test Cases Generated:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.testPlan.totalTests }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Test Coverage:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.testPlan.coverage }}%</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Deployment Steps:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.deploymentPlan.steps.length }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Estimated Duration:</span>
+                  <span class="data-value">{{ report.technicalAnalysis.deploymentPlan.estimatedTotalDuration }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">attach_money</span>
+                Business Impact
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">Estimated Cost:</span>
+                  <span class="data-value">{{ formatCurrency(report.businessImpact.estimatedCost) }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Expected ROI:</span>
+                  <span class="data-value positive">{{ report.businessImpact.roi }}%</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Payback Period:</span>
+                  <span class="data-value">{{ report.businessImpact.paybackPeriod }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Downtime Estimate:</span>
+                  <span class="data-value">{{ report.businessImpact.operationalImpact.estimatedDowntime }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-category">
+              <h4>
+                <span class="material-icons">verified_user</span>
+                Decision Summary
+              </h4>
+              <div class="data-items">
+                <div class="data-item">
+                  <span class="data-label">Final Decision:</span>
+                  <span class="data-value" [class]="getApprovalClass()">{{ getApprovalText() }}</span>
+                </div>
+                <div class="data-item">
+                  <span class="data-label">Confidence Level:</span>
+                  <span class="data-value">{{ report.decision.confidence }}%</span>
+                </div>
+                @if (report.decision.conditions) {
+                  <div class="data-item">
+                    <span class="data-label">Conditions Required:</span>
+                    <span class="data-value">{{ report.decision.conditions.length }}</span>
+                  </div>
+                }
+                <div class="data-item">
+                  <span class="data-label">Report Generated:</span>
+                  <span class="data-value">{{ report.generatedAt | date:'short' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Executive Summary View -->
+    @if (activeView === 'executive') {
+      <div class="executive-view">
+        <!-- Risk Score Card -->
+        <div class="risk-score-card">
+          <div class="risk-gauge">
+            <svg viewBox="0 0 200 120" class="gauge-svg">
+              <!-- Background arc -->
+              <path
+                d="M 20 100 A 80 80 0 0 1 180 100"
+                fill="none"
+                stroke="rgba(255,255,255,0.1)"
+                stroke-width="12"
+                stroke-linecap="round"
+              />
+              <!-- Risk arc -->
+              <path
+                d="M 20 100 A 80 80 0 0 1 180 100"
+                fill="none"
+                stroke="#eab308"
+                stroke-width="12"
+                stroke-linecap="round"
+                stroke-dasharray="251.2"
+                stroke-dashoffset="145.7"
+              />
+            </svg>
+            <div class="gauge-value">
+              <span class="score">42</span>
+              <span class="label">Risk Score</span>
+            </div>
+          </div>
+          <div class="risk-level medium">
+            <span class="material-icons">warning</span>
+            <span>MEDIUM RISK</span>
+          </div>
+          <div class="risk-details">
+            <div class="risk-detail-item">
+              <span class="detail-value">1</span>
+              <span class="detail-label">Vulnerabilities</span>
+            </div>
+            <div class="risk-detail-item">
+              <span class="detail-value">11</span>
+              <span class="detail-label">Dependencies</span>
+            </div>
+            <div class="risk-detail-item">
+              <span class="detail-value">2</span>
+              <span class="detail-label">Compliance</span>
+            </div>
+            <div class="risk-detail-item">
+              <span class="detail-value">94%</span>
+              <span class="detail-label">Confidence</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="key-metrics">
+          <div class="metric-card">
+            <span class="material-icons">security</span>
+            <div class="metric-content">
+              <span class="metric-value">{{ report.technicalAnalysis.vulnerabilities.length }}</span>
+              <span class="metric-label">Vulnerabilities Found</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <span class="material-icons">account_tree</span>
+            <div class="metric-content">
+              <span class="metric-value">{{ report.technicalAnalysis.dependencies.length }}</span>
+              <span class="metric-label">Dependencies Affected</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <span class="material-icons">gavel</span>
+            <div class="metric-content">
+              <span class="metric-value">{{ report.technicalAnalysis.complianceViolations.length }}</span>
+              <span class="metric-label">Compliance Issues</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <span class="material-icons">attach_money</span>
+            <div class="metric-content">
+              <span class="metric-value">{{ formatCurrency(report.businessImpact.estimatedCost) }}</span>
+              <span class="metric-label">Estimated Cost</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operational Results -->
+        <div class="operational-results-section">
+          <h3>
+            <span class="material-icons">precision_manufacturing</span>
+            Operational Impact Results
+          </h3>
+          <div class="operational-grid">
+            <!-- Production Impact -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">factory</span>
+                <h4>Production Impact</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">Estimated Downtime:</span>
+                  <span class="op-value">{{ report.businessImpact.operationalImpact.estimatedDowntime }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Affected Production Lines:</span>
+                  <span class="op-value">{{ getAffectedProductionLines() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Throughput Impact:</span>
+                  <span class="op-value" [class.positive]="getThroughputImpact().includes('+')">
+                    {{ getThroughputImpact() }}
+                  </span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Production Recovery Time:</span>
+                  <span class="op-value">{{ getRecoveryTime() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- System Performance -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">speed</span>
+                <h4>System Performance</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">CPU Utilization Change:</span>
+                  <span class="op-value" [class.warning]="getCPUChange() > 15">
+                    {{ getCPUChange() > 0 ? '+' : '' }}{{ getCPUChange() }}%
+                  </span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Memory Usage Change:</span>
+                  <span class="op-value">{{ getMemoryChange() > 0 ? '+' : '' }}{{ getMemoryChange() }}MB</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Response Time Impact:</span>
+                  <span class="op-value positive">{{ getResponseTimeImpact() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">System Availability:</span>
+                  <span class="op-value positive">{{ getSystemAvailability() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quality & Compliance -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">verified</span>
+                <h4>Quality & Compliance</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">Quality Impact:</span>
+                  <span class="op-value">{{ getQualityImpact() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Defect Rate Change:</span>
+                  <span class="op-value positive">{{ getDefectRateChange() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Compliance Status:</span>
+                  <span class="op-value" [class.warning]="report.technicalAnalysis.complianceViolations.length > 0">
+                    {{ report.technicalAnalysis.complianceViolations.length === 0 ? 'Compliant' : report.technicalAnalysis.complianceViolations.length + ' Issues' }}
+                  </span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Audit Trail Impact:</span>
+                  <span class="op-value">{{ getAuditTrailImpact() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resource Efficiency -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">energy_savings_leaf</span>
+                <h4>Resource Efficiency</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">Energy Consumption:</span>
+                  <span class="op-value positive">{{ getEnergyImpact() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Material Waste Impact:</span>
+                  <span class="op-value positive">{{ getMaterialWasteImpact() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Labor Efficiency:</span>
+                  <span class="op-value positive">{{ getLaborEfficiency() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Maintenance Frequency:</span>
+                  <span class="op-value">{{ getMaintenanceImpact() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Safety & Security -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">shield</span>
+                <h4>Safety & Security</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">Security Vulnerabilities:</span>
+                  <span class="op-value" [class.critical]="getSecurityLevel() === 'Critical'" [class.warning]="getSecurityLevel() === 'High'">
+                    {{ report.technicalAnalysis.vulnerabilities.length }} ({{ getSecurityLevel() }})
+                  </span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Safety System Impact:</span>
+                  <span class="op-value">{{ getSafetySystemImpact() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Risk Mitigation:</span>
+                  <span class="op-value positive">{{ report.executiveSummary.recommendations.length }} strategies</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Incident Probability:</span>
+                  <span class="op-value">{{ getIncidentProbability() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Business Continuity -->
+            <div class="operational-card">
+              <div class="op-card-header">
+                <span class="material-icons">business_center</span>
+                <h4>Business Continuity</h4>
+              </div>
+              <div class="op-metrics">
+                <div class="op-metric-row">
+                  <span class="op-label">ROI:</span>
+                  <span class="op-value positive">{{ report.businessImpact.roi }}%</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Payback Period:</span>
+                  <span class="op-value">{{ report.businessImpact.paybackPeriod }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Annual Savings:</span>
+                  <span class="op-value positive">{{ getAnnualSavings() }}</span>
+                </div>
+                <div class="op-metric-row">
+                  <span class="op-label">Risk Reduction:</span>
+                  <span class="op-value positive">{{ getRiskReduction() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Operational Summary -->
+          <div class="operational-summary-box">
+            <div class="summary-icon">
+              <span class="material-icons">assessment</span>
+            </div>
+            <div class="summary-content">
+              <h4>Overall Operational Assessment</h4>
+              <p>
+                The proposed change will impact <strong>{{ getAffectedProductionLines() }}</strong> production lines
+                with an estimated downtime of <strong>{{ report.businessImpact.operationalImpact.estimatedDowntime }}</strong>.
+                System performance analysis indicates <strong>{{ getPerformanceVerdict() }}</strong> impact on throughput
+                (<strong>{{ getThroughputImpact() }}</strong>).
+                From a business perspective, this change offers a <strong>{{ report.businessImpact.roi }}% ROI</strong> with a payback period of
+                <strong>{{ report.businessImpact.paybackPeriod }}</strong>, generating
+                <strong>{{ getAnnualSavings() }}</strong> in annual savings.
+                @if (report.technicalAnalysis.vulnerabilities.length > 0) {
+                  <span class="security-warning">
+                    Security analysis identified <strong>{{ report.technicalAnalysis.vulnerabilities.length }} vulnerabilities</strong>
+                    that must be addressed before deployment.
+                  </span>
+                }
+                @if (report.technicalAnalysis.complianceViolations.length > 0) {
+                  <span class="compliance-warning">
+                    Compliance review flagged <strong>{{ report.technicalAnalysis.complianceViolations.length }} issues</strong>
+                    requiring remediation to maintain regulatory compliance.
+                  </span>
+                }
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Executive Summary Text -->
+        <div class="summary-section">
+          <h3>
+            <span class="material-icons">summarize</span>
+            Executive Summary
+          </h3>
+          <p class="summary-text">{{ report.executiveSummary.summary }}</p>
+        </div>
+
+        <!-- Key Findings -->
+        <div class="findings-section">
+          <h3>
+            <span class="material-icons">priority_high</span>
+            Critical Findings
+          </h3>
+          <div class="findings-list">
+            @for (finding of report.executiveSummary.keyFindings; track finding) {
+              <div class="finding-item">
+                <span class="material-icons">arrow_right</span>
+                <span>{{ finding }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="recommendations-section">
+          <h3>
+            <span class="material-icons">lightbulb</span>
+            Recommendations
+          </h3>
+          <div class="recommendations-grid">
+            @for (rec of report.executiveSummary.recommendations; track rec.id) {
+              <div class="recommendation-card" [class]="getPriorityClass(rec.priority)">
+                <div class="rec-header">
+                  <span class="rec-priority">{{ rec.priority | uppercase }}</span>
+                  <span class="rec-category">{{ rec.category }}</span>
+                </div>
+                <p class="rec-text">{{ rec.text }}</p>
+                @if (rec.estimatedEffort) {
+                  <span class="rec-effort">
+                    <span class="material-icons">schedule</span>
+                    {{ rec.estimatedEffort }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Conditions (if approved with conditions) -->
+        @if (report.decision.approval === 'approved-with-conditions' && report.decision.conditions) {
+          <div class="conditions-section">
+            <h3>
+              <span class="material-icons">checklist</span>
+              Required Conditions
+            </h3>
+            <div class="conditions-list">
+              @for (condition of report.decision.conditions; track condition) {
+                <div class="condition-item">
+                  <span class="material-icons">check_box_outline_blank</span>
+                  <span>{{ condition }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Technical Analysis View -->
+    @if (activeView === 'technical') {
+      <div class="technical-view">
+        <!-- Dependencies Section -->
+        <div class="tech-section">
+          <h3>
+            <span class="material-icons">account_tree</span>
+            Dependency Analysis
+            <span class="badge">{{ report.technicalAnalysis.dependencies.length }}</span>
+          </h3>
+          <div class="dependencies-table">
+            <div class="table-header">
+              <span>Device</span>
+              <span>Type</span>
+              <span>Connection</span>
+              <span>Protocol</span>
+              <span>Impact</span>
+            </div>
+            @for (dep of report.technicalAnalysis.dependencies; track dep.deviceId) {
+              <div class="table-row">
+                <span class="device-name">{{ dep.deviceName }}</span>
+                <span class="device-type">{{ dep.type }}</span>
+                <span class="connection-type">{{ dep.connectionType }}</span>
+                <span class="protocol">{{ dep.protocol }}</span>
+                <span class="impact-badge" [class]="getImpactClass(dep.impactLevel)">
+                  {{ dep.impactLevel }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Vulnerabilities Section -->
+        <div class="tech-section">
+          <h3>
+            <span class="material-icons">security</span>
+            Security Vulnerabilities
+            <span class="badge">{{ report.technicalAnalysis.vulnerabilities.length }}</span>
+          </h3>
+          <div class="vulnerabilities-grid">
+            @for (vuln of report.technicalAnalysis.vulnerabilities; track vuln.cveId) {
+              <div class="vulnerability-card" [class]="getCVSSClass(vuln.cvssScore)">
+                <div class="vuln-header">
+                  <span class="cve-id">{{ vuln.cveId }}</span>
+                  <span class="cvss-badge" [class]="getCVSSClass(vuln.cvssScore)">
+                    CVSS {{ vuln.cvssScore }}
+                  </span>
+                </div>
+                <p class="vuln-description">{{ vuln.description }}</p>
+                <div class="vuln-details">
+                  <div class="detail">
+                    <span class="label">Vector:</span>
+                    <span class="value mono">{{ vuln.cvssVector }}</span>
+                  </div>
+                  <div class="detail">
+                    <span class="label">Affected:</span>
+                    <span class="value">{{ vuln.affectedComponent }}</span>
+                  </div>
+                </div>
+                @if (vuln.mitigation) {
+                  <div class="vuln-mitigation">
+                    <span class="material-icons">shield</span>
+                    <span>{{ vuln.mitigation }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Compliance Violations -->
+        <div class="tech-section">
+          <h3>
+            <span class="material-icons">gavel</span>
+            Compliance Analysis
+            <span class="badge">{{ report.technicalAnalysis.complianceViolations.length }}</span>
+          </h3>
+          <div class="compliance-grid">
+            @for (violation of report.technicalAnalysis.complianceViolations; track violation.id) {
+              <div class="compliance-card" [class]="getSeverityClass(violation.severity)">
+                <div class="compliance-header">
+                  <span class="standard-badge">{{ violation.standard }}</span>
+                  <span class="severity-badge" [class]="getSeverityClass(violation.severity)">
+                    {{ violation.severity }}
+                  </span>
+                </div>
+                <p class="requirement">{{ violation.requirement }}</p>
+                <p class="gap">{{ violation.gap }}</p>
+                <div class="remediation">
+                  <span class="material-icons">build</span>
+                  <span>{{ violation.remediation }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Test Plan -->
+        <div class="tech-section">
+          <h3>
+            <span class="material-icons">science</span>
+            Generated Test Plan
+          </h3>
+          <div class="test-plan-grid">
+            @for (category of report.technicalAnalysis.testPlan.categories; track category.name) {
+              <div class="test-category">
+                <div class="category-header">
+                  <span class="category-name">{{ category.name }}</span>
+                  <span class="test-count">{{ category.tests.length }} tests</span>
+                </div>
+                <div class="tests-list">
+                  @for (test of category.tests; track test.id) {
+                    <div class="test-item" [class]="'priority-' + test.priority">
+                      <div class="test-header">
+                        <span class="test-name">{{ test.name }}</span>
+                        <span class="priority-badge">{{ test.priority }}</span>
+                      </div>
+                      <p class="test-desc">{{ test.description }}</p>
+                      <div class="test-meta">
+                        <span class="duration">
+                          <span class="material-icons">timer</span>
+                          {{ test.estimatedDuration }}
+                        </span>
+                        @if (test.automated) {
+                          <span class="automated">
+                            <span class="material-icons">smart_toy</span>
+                            Automated
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="test-summary">
+            <div class="summary-item">
+              <span class="label">Total Tests:</span>
+              <span class="value">{{ report.technicalAnalysis.testPlan.totalTests }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">Estimated Duration:</span>
+              <span class="value">{{ report.technicalAnalysis.testPlan.estimatedDuration }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">Coverage:</span>
+              <span class="value">{{ report.technicalAnalysis.testPlan.coverage }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deployment Plan -->
+        <div class="tech-section">
+          <h3>
+            <span class="material-icons">rocket_launch</span>
+            Deployment Plan
+          </h3>
+          <div class="deployment-timeline">
+            @for (step of report.technicalAnalysis.deploymentPlan.steps; track step.id; let i = $index) {
+              <div class="timeline-item">
+                <div class="timeline-marker">
+                  <span class="step-number">{{ i + 1 }}</span>
+                </div>
+                <div class="timeline-content">
+                  <h4>{{ step.name }}</h4>
+                  <p>{{ step.description }}</p>
+                  <div class="step-meta">
+                    <span class="duration">
+                      <span class="material-icons">schedule</span>
+                      {{ step.estimatedDuration }}
+                    </span>
+                    @if (step.requiresDowntime) {
+                      <span class="downtime-warning">
+                        <span class="material-icons">warning</span>
+                        Requires Downtime
+                      </span>
+                    }
+                    @if (step.rollbackProcedure) {
+                      <span class="rollback-available">
+                        <span class="material-icons">undo</span>
+                        Rollback Available
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="deployment-summary">
+            <div class="summary-item">
+              <span class="label">Total Duration:</span>
+              <span class="value">{{ report.technicalAnalysis.deploymentPlan.estimatedTotalDuration }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">Rollback Time:</span>
+              <span class="value">{{ report.technicalAnalysis.deploymentPlan.rollbackTime }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">Recommended Window:</span>
+              <span class="value">{{ report.technicalAnalysis.deploymentPlan.recommendedWindow }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Business Impact View -->
+    @if (activeView === 'business') {
+      <div class="business-view">
+        <!-- Financial Impact -->
+        <div class="business-section">
+          <h3>
+            <span class="material-icons">attach_money</span>
+            Financial Impact Analysis
+          </h3>
+          <div class="financial-grid">
+            <div class="financial-card total">
+              <span class="financial-label">Total Estimated Cost</span>
+              <span class="financial-value">{{ formatCurrency(report.businessImpact.estimatedCost) }}</span>
+            </div>
+            <div class="financial-card">
+              <span class="financial-label">Implementation</span>
+              <span class="financial-value">{{ formatCurrency(report.businessImpact.costBreakdown.implementation) }}</span>
+            </div>
+            <div class="financial-card">
+              <span class="financial-label">Testing & Validation</span>
+              <span class="financial-value">{{ formatCurrency(report.businessImpact.costBreakdown.testing) }}</span>
+            </div>
+            <div class="financial-card">
+              <span class="financial-label">Training</span>
+              <span class="financial-value">{{ formatCurrency(report.businessImpact.costBreakdown.training) }}</span>
+            </div>
+            <div class="financial-card">
+              <span class="financial-label">Downtime Cost</span>
+              <span class="financial-value negative">{{ formatCurrency(report.businessImpact.costBreakdown.downtime) }}</span>
+            </div>
+            <div class="financial-card">
+              <span class="financial-label">Contingency</span>
+              <span class="financial-value">{{ formatCurrency(report.businessImpact.costBreakdown.contingency) }}</span>
+            </div>
+          </div>
+          <div class="roi-section">
+            <div class="roi-card">
+              <span class="roi-label">Expected ROI</span>
+              <span class="roi-value positive">{{ report.businessImpact.roi }}%</span>
+              <span class="roi-period">within 12 months</span>
+            </div>
+            <div class="payback-card">
+              <span class="payback-label">Payback Period</span>
+              <span class="payback-value">{{ report.businessImpact.paybackPeriod }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operational Impact -->
+        <div class="business-section">
+          <h3>
+            <span class="material-icons">precision_manufacturing</span>
+            Operational Impact
+          </h3>
+          <div class="operational-grid">
+            <div class="operational-card">
+              <div class="op-header">
+                <span class="material-icons">access_time</span>
+                <span>Downtime</span>
+              </div>
+              <div class="op-value">{{ report.businessImpact.operationalImpact.estimatedDowntime }}</div>
+              <div class="op-detail">{{ report.businessImpact.operationalImpact.downtimeWindow }}</div>
+            </div>
+            <div class="operational-card">
+              <div class="op-header">
+                <span class="material-icons">factory</span>
+                <span>Production Impact</span>
+              </div>
+              <div class="op-value">{{ formatPercentage(report.businessImpact.operationalImpact.productionImpact) }}</div>
+              <div class="op-detail">temporary reduction</div>
+            </div>
+            <div class="operational-card">
+              <div class="op-header">
+                <span class="material-icons">speed</span>
+                <span>Performance Change</span>
+              </div>
+              <div class="op-value positive">+{{ formatPercentage(report.businessImpact.operationalImpact.performanceChange) }}</div>
+              <div class="op-detail">expected improvement</div>
+            </div>
+            <div class="operational-card">
+              <div class="op-header">
+                <span class="material-icons">groups</span>
+                <span>Staff Required</span>
+              </div>
+              <div class="op-value">{{ report.businessImpact.operationalImpact.staffingRequirements }}</div>
+              <div class="op-detail">during implementation</div>
+            </div>
+          </div>
+          <div class="affected-systems">
+            <h4>Affected Systems & Processes</h4>
+            <div class="systems-list">
+              @for (system of report.businessImpact.operationalImpact.affectedProcesses; track system) {
+                <span class="system-chip">{{ system }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk Matrix -->
+        <div class="business-section">
+          <h3>
+            <span class="material-icons">grid_on</span>
+            Risk Assessment Matrix
+          </h3>
+          <div class="risk-matrix-container">
+            <div class="risk-matrix">
+              <div class="matrix-y-label">
+                <span>Impact</span>
+                <div class="y-values">
+                  <span>High</span>
+                  <span>Med</span>
+                  <span>Low</span>
+                </div>
+              </div>
+              <div class="matrix-grid">
+                @for (risk of report.businessImpact.riskMatrix; track risk.id) {
+                  <div
+                    class="risk-point"
+                    [class]="'risk-' + risk.category"
+                    [style.left.%]="risk.likelihood * 10"
+                    [style.bottom.%]="risk.impact * 10"
+                    [title]="risk.description"
+                  >
+                    <span class="risk-label">{{ risk.category.substring(0, 3).toUpperCase() }}</span>
+                  </div>
+                }
+              </div>
+              <div class="matrix-x-label">
+                <div class="x-values">
+                  <span>Low</span>
+                  <span>Med</span>
+                  <span>High</span>
+                </div>
+                <span>Likelihood</span>
+              </div>
+            </div>
+            <div class="risk-legend">
+              <h4>Identified Risks</h4>
+              @for (risk of report.businessImpact.riskMatrix; track risk.id) {
+                <div class="legend-item" [class]="'risk-' + risk.category">
+                  <span class="risk-category">{{ risk.category }}</span>
+                  <span class="risk-desc">{{ risk.description }}</span>
+                  <span class="risk-mitigation">
+                    <span class="material-icons">shield</span>
+                    {{ risk.mitigation }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Stakeholder Impact -->
+        <div class="business-section">
+          <h3>
+            <span class="material-icons">people</span>
+            Stakeholder Analysis
+          </h3>
+          <div class="stakeholder-grid">
+            @for (stakeholder of report.businessImpact.stakeholderImpact; track stakeholder.role) {
+              <div class="stakeholder-card" [class]="getImpactClass(stakeholder.impactLevel)">
+                <div class="stakeholder-header">
+                  <span class="stakeholder-role">{{ stakeholder.role }}</span>
+                  <span class="impact-level" [class]="getImpactClass(stakeholder.impactLevel)">
+                    {{ stakeholder.impactLevel }} Impact
+                  </span>
+                </div>
+                <p class="stakeholder-desc">{{ stakeholder.description }}</p>
+                <div class="required-actions">
+                  <span class="label">Required Actions:</span>
+                  <ul>
+                    @for (action of stakeholder.requiredActions; track action) {
+                      <li>{{ action }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Sustainability & ESG View (NEW) -->
+    @if (activeView === 'sustainability') {
+      <div class="sustainability-view">
+        <!-- ESG Score Overview -->
+        <div class="esg-score-section">
+          <div class="esg-score-card">
+            <div class="esg-gauge">
+              <div class="gauge-circle" [style.--score]="report.sustainabilityAssessment?.overallScore || 72">
+                <span class="gauge-value">{{ report.sustainabilityAssessment?.overallScore || 72 }}</span>
+                <span class="gauge-label">ESG Score</span>
+              </div>
+            </div>
+            <div class="esg-rating">
+              <span class="rating-badge">B+</span>
+              <span class="rating-text">Sustainability Rating</span>
+            </div>
+          </div>
+          <div class="esg-categories">
+            <div class="esg-category environmental">
+              <span class="material-icons">nature</span>
+              <div class="category-info">
+                <span class="category-name">Environmental</span>
+                <span class="category-score">{{ report.sustainabilityAssessment?.esgCompliance?.environmental?.score || 75 }}/100</span>
+              </div>
+              <div class="category-bar">
+                <div class="category-fill" [style.width.%]="report.sustainabilityAssessment?.esgCompliance?.environmental?.score || 75"></div>
+              </div>
+            </div>
+            <div class="esg-category social">
+              <span class="material-icons">people</span>
+              <div class="category-info">
+                <span class="category-name">Social</span>
+                <span class="category-score">{{ report.sustainabilityAssessment?.esgCompliance?.social?.score || 85 }}/100</span>
+              </div>
+              <div class="category-bar">
+                <div class="category-fill" [style.width.%]="report.sustainabilityAssessment?.esgCompliance?.social?.score || 85"></div>
+              </div>
+            </div>
+            <div class="esg-category governance">
+              <span class="material-icons">gavel</span>
+              <div class="category-info">
+                <span class="category-name">Governance</span>
+                <span class="category-score">{{ report.sustainabilityAssessment?.esgCompliance?.governance?.score || 80 }}/100</span>
+              </div>
+              <div class="category-bar">
+                <div class="category-fill" [style.width.%]="report.sustainabilityAssessment?.esgCompliance?.governance?.score || 80"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carbon Footprint Analysis -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">co2</span>
+            Carbon Footprint Analysis
+          </h3>
+          <div class="carbon-grid">
+            <div class="carbon-card current">
+              <span class="carbon-label">Current Emissions</span>
+              <span class="carbon-value">{{ report.sustainabilityAssessment?.carbonFootprint?.currentEmissions || 1250 }}</span>
+              <span class="carbon-unit">kg CO2e/year</span>
+            </div>
+            <div class="carbon-card arrow">
+              <span class="material-icons">trending_down</span>
+            </div>
+            <div class="carbon-card projected">
+              <span class="carbon-label">Projected Emissions</span>
+              <span class="carbon-value">{{ report.sustainabilityAssessment?.carbonFootprint?.projectedEmissions || 1125 }}</span>
+              <span class="carbon-unit">kg CO2e/year</span>
+            </div>
+            <div class="carbon-card reduction">
+              <span class="carbon-label">Reduction</span>
+              <span class="carbon-value positive">-10%</span>
+              <span class="carbon-unit">(-125 kg CO2e)</span>
+            </div>
+          </div>
+          <div class="scope-breakdown">
+            <h4>Emissions by Scope</h4>
+            <div class="scope-bars">
+              <div class="scope-item">
+                <span class="scope-name">Scope 1 (Direct)</span>
+                <div class="scope-bar-container">
+                  <div class="scope-bar scope-1" [style.width.%]="0"></div>
+                </div>
+                <span class="scope-value">0 kg CO2e</span>
+              </div>
+              <div class="scope-item">
+                <span class="scope-name">Scope 2 (Energy)</span>
+                <div class="scope-bar-container">
+                  <div class="scope-bar scope-2" [style.width.%]="90"></div>
+                </div>
+                <span class="scope-value">1,125 kg CO2e</span>
+              </div>
+              <div class="scope-item">
+                <span class="scope-name">Scope 3 (Supply Chain)</span>
+                <div class="scope-bar-container">
+                  <div class="scope-bar scope-3" [style.width.%]="10"></div>
+                </div>
+                <span class="scope-value">125 kg CO2e</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Energy Impact -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">bolt</span>
+            Energy Impact Analysis
+          </h3>
+          <div class="energy-grid">
+            <div class="energy-card">
+              <span class="material-icons">electrical_services</span>
+              <div class="energy-info">
+                <span class="energy-label">Current Consumption</span>
+                <span class="energy-value">2,400 kWh/year</span>
+              </div>
+            </div>
+            <div class="energy-card">
+              <span class="material-icons">power</span>
+              <div class="energy-info">
+                <span class="energy-label">Projected Consumption</span>
+                <span class="energy-value">2,160 kWh/year</span>
+              </div>
+            </div>
+            <div class="energy-card savings">
+              <span class="material-icons">savings</span>
+              <div class="energy-info">
+                <span class="energy-label">Annual Savings</span>
+                <span class="energy-value positive">$288/year</span>
+              </div>
+            </div>
+            <div class="energy-card">
+              <span class="material-icons">solar_power</span>
+              <div class="energy-info">
+                <span class="energy-label">Renewable Energy</span>
+                <span class="energy-value">35%</span>
+              </div>
+            </div>
+          </div>
+          <div class="efficiency-rating">
+            <h4>Energy Efficiency Rating</h4>
+            <div class="rating-scale">
+              <div class="rating-item" [class.active]="true">A</div>
+              <div class="rating-item current" [class.active]="true">B</div>
+              <div class="rating-item">C</div>
+              <div class="rating-item">D</div>
+              <div class="rating-item">E</div>
+              <div class="rating-item">F</div>
+            </div>
+            <p class="rating-improvement">Post-update efficiency expected to improve from B to B+</p>
+          </div>
+        </div>
+
+        <!-- Digital Twin Simulation Results -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">view_in_ar</span>
+            Digital Twin Simulation Results
+          </h3>
+          <div class="digital-twin-summary">
+            <div class="dt-metric">
+              <span class="dt-label">Simulation Confidence</span>
+              <span class="dt-value">91%</span>
+            </div>
+            <div class="dt-metric">
+              <span class="dt-label">Performance Gain</span>
+              <span class="dt-value positive">+8.9%</span>
+            </div>
+            <div class="dt-metric">
+              <span class="dt-label">Stability Improvement</span>
+              <span class="dt-value positive">+12%</span>
+            </div>
+            <div class="dt-metric">
+              <span class="dt-label">Risk Reduction</span>
+              <span class="dt-value positive">62%</span>
+            </div>
+          </div>
+          <div class="dt-predictions">
+            <h4>Behavior Predictions</h4>
+            <div class="predictions-list">
+              <div class="prediction-item positive">
+                <span class="material-icons">trending_up</span>
+                <div class="prediction-content">
+                  <span class="prediction-title">CPU Utilization</span>
+                  <span class="prediction-desc">Expected to decrease by 8.9% due to optimized firmware algorithms</span>
+                </div>
+                <span class="prediction-confidence">94% confidence</span>
+              </div>
+              <div class="prediction-item positive">
+                <span class="material-icons">memory</span>
+                <div class="prediction-content">
+                  <span class="prediction-title">Memory Stability</span>
+                  <span class="prediction-desc">Memory leak issue will be resolved, improving stability by 12%</span>
+                </div>
+                <span class="prediction-confidence">91% confidence</span>
+              </div>
+              <div class="prediction-item positive">
+                <span class="material-icons">speed</span>
+                <div class="prediction-content">
+                  <span class="prediction-title">Throughput</span>
+                  <span class="prediction-desc">Capacity will increase by ~10% with optimized packet handling</span>
+                </div>
+                <span class="prediction-confidence">89% confidence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supply Chain Status -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">local_shipping</span>
+            Supply Chain Status
+          </h3>
+          <div class="supply-chain-overview">
+            <div class="sc-metric">
+              <span class="sc-label">Overall Risk</span>
+              <span class="sc-value low">28/100</span>
+              <span class="sc-status">Low Risk</span>
+            </div>
+            <div class="sc-metric">
+              <span class="sc-label">Supplier Performance</span>
+              <span class="sc-value">96%</span>
+              <span class="sc-status">On-time Delivery</span>
+            </div>
+            <div class="sc-metric">
+              <span class="sc-label">Days of Supply</span>
+              <span class="sc-value">180</span>
+              <span class="sc-status">Adequate</span>
+            </div>
+            <div class="sc-metric warning">
+              <span class="sc-label">Inventory Alerts</span>
+              <span class="sc-value">1</span>
+              <span class="sc-status">Action Required</span>
+            </div>
+          </div>
+          <div class="inventory-alert">
+            <span class="material-icons">warning</span>
+            <div class="alert-content">
+              <strong>Power Supply Unit - Below Minimum Stock</strong>
+              <p>Current stock: 1 unit. Minimum required: 2 units. Lead time: 3 weeks.</p>
+              <span class="alert-action">Recommendation: Order additional unit before deployment</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESG Frameworks Compliance -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">verified_user</span>
+            ESG Framework Compliance
+          </h3>
+          <div class="frameworks-grid">
+            <div class="framework-card">
+              <span class="framework-name">GRI</span>
+              <div class="framework-score">
+                <div class="score-circle" [style.--score]="72">
+                  <span>72%</span>
+                </div>
+              </div>
+              <span class="framework-status partial">Partial</span>
+            </div>
+            <div class="framework-card">
+              <span class="framework-name">SASB</span>
+              <div class="framework-score">
+                <div class="score-circle" [style.--score]="68">
+                  <span>68%</span>
+                </div>
+              </div>
+              <span class="framework-status partial">Partial</span>
+            </div>
+            <div class="framework-card">
+              <span class="framework-name">ISO 14001</span>
+              <div class="framework-score">
+                <div class="score-circle" [style.--score]="85">
+                  <span>85%</span>
+                </div>
+              </div>
+              <span class="framework-status compliant">Compliant</span>
+            </div>
+            <div class="framework-card">
+              <span class="framework-name">SBTi</span>
+              <div class="framework-score">
+                <div class="score-circle" [style.--score]="100">
+                  <span class="material-icons">check</span>
+                </div>
+              </div>
+              <span class="framework-status compliant">Aligned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sustainability Recommendations -->
+        <div class="sustainability-section">
+          <h3>
+            <span class="material-icons">lightbulb</span>
+            Sustainability Recommendations
+          </h3>
+          <div class="sustainability-recs">
+            <div class="rec-card high">
+              <div class="rec-header">
+                <span class="rec-priority">HIGH</span>
+                <span class="rec-category">Energy</span>
+              </div>
+              <p class="rec-text">Enable power management features in new firmware to maximize energy savings</p>
+              <div class="rec-impact">
+                <span><span class="material-icons">eco</span> 125 kg CO2e reduction</span>
+                <span><span class="material-icons">savings</span> $288/year savings</span>
+              </div>
+            </div>
+            <div class="rec-card medium">
+              <div class="rec-header">
+                <span class="rec-priority">MEDIUM</span>
+                <span class="rec-category">Carbon</span>
+              </div>
+              <p class="rec-text">Track and report Scope 3 emissions from component supply chain</p>
+              <div class="rec-impact">
+                <span><span class="material-icons">visibility</span> Complete emissions visibility</span>
+              </div>
+            </div>
+            <div class="rec-card medium">
+              <div class="rec-header">
+                <span class="rec-priority">MEDIUM</span>
+                <span class="rec-category">Waste</span>
+              </div>
+              <p class="rec-text">Implement proper disposal tracking for replaced components</p>
+              <div class="rec-impact">
+                <span><span class="material-icons">recycling</span> Improved circularity score</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Agent Contributions Footer -->
+  <footer class="agents-footer">
+    <h3>
+      <span class="material-icons">smart_toy</span>
+      Analysis Performed By
+    </h3>
+    <div class="agents-grid">
+      @for (contribution of report.agentContributions; track contribution.agentId) {
+        <div class="agent-contribution">
+          <div class="agent-avatar" [style.background-color]="getAgentDefinition(contribution.agentId).color">
+            <span class="material-icons">{{ getAgentDefinition(contribution.agentId).avatar }}</span>
+          </div>
+          <div class="agent-info">
+            <span class="agent-name">{{ getAgentDefinition(contribution.agentId).name }}</span>
+            <span class="agent-role">{{ getAgentDefinition(contribution.agentId).role }}</span>
+          </div>
+          <div class="contribution-stats">
+            <span class="stat">
+              <span class="value">{{ contribution.findingsCount }}</span>
+              <span class="label">Findings</span>
+            </span>
+            <span class="stat">
+              <span class="value">{{ contribution.toolCallsCount }}</span>
+              <span class="label">Tools</span>
+            </span>
+            <span class="stat">
+              <span class="value">{{ contribution.processingTime }}</span>
+              <span class="label">Time</span>
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  </footer>
+</div>

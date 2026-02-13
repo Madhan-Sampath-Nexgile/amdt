@@ -1,0 +1,833 @@
+<!-- Agent Orchestra Dashboard - Enhanced Technical Visualization -->
+<div class="orchestra-container">
+  <!-- Header -->
+  <div class="orchestra-header">
+    <div class="header-left">
+      <div class="status-indicator active">
+        <span class="pulse-ring"></span>
+        <span class="status-dot"></span>
+      </div>
+      <div class="header-text">
+        <h1>AI Agent Orchestra</h1>
+        <p *ngIf="scenarioInput">{{ scenarioInput.name }}</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <span class="stat-value">{{ getActiveAgentsCount() }}</span>
+        <span class="stat-label">Active Agents</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">{{ getCompletedAgentsCount() }}/{{ agents.length }}</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">{{ getCompletedPhasesCount() }}/{{ phases.length }}</span>
+        <span class="stat-label">Phases Done</span>
+      </div>
+    </div>
+    <!-- Technical Metrics Bar -->
+    <div class="header-metrics">
+      <div class="metric-chip">
+        <span class="material-icons">memory</span>
+        <span>Context: 42K tokens</span>
+      </div>
+      <div class="metric-chip">
+        <span class="material-icons">timer</span>
+        <span>Avg Latency: 234ms</span>
+      </div>
+      <div class="metric-chip">
+        <span class="material-icons">storage</span>
+        <span>RAG Hits: 156</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Progress -->
+  <div class="workflow-progress">
+    <div class="progress-phases">
+      <div
+        *ngFor="let phase of phases; let i = index; trackBy: trackPhaseByPhase"
+        class="phase-item"
+        [ngClass]="getPhaseStatusClass(phase.status)">
+        <div class="phase-connector" *ngIf="i > 0"></div>
+        <div class="phase-node">
+          <div class="phase-icon">
+            <span class="material-icons" *ngIf="phase.status === 'COMPLETED'">check</span>
+            <span class="material-icons rotating" *ngIf="phase.status === 'ACTIVE'">sync</span>
+            <span *ngIf="phase.status === 'PENDING'">{{ i + 1 }}</span>
+          </div>
+        </div>
+        <div class="phase-label">{{ phase.name }}</div>
+        <div class="phase-progress" *ngIf="phase.status === 'ACTIVE'">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="phase.progress"></div>
+          </div>
+          <span class="progress-text">{{ phase.progress | number:'1.0-0' }}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visualization Panel: Tools, Agents, Messages -->
+  <div class="visualization-panel">
+    <div class="visualization-tabs">
+      <button
+        class="viz-tab"
+        [class.active]="activeVisualizationTab === 'tools'"
+        (click)="switchVisualizationTab('tools')">
+        <span class="material-icons">build_circle</span>
+        <span class="tab-label">Tools</span>
+        <span class="tab-count">{{ getToolCallsCount() }}</span>
+      </button>
+      <button
+        class="viz-tab"
+        [class.active]="activeVisualizationTab === 'agents'"
+        (click)="switchVisualizationTab('agents')">
+        <span class="material-icons">smart_toy</span>
+        <span class="tab-label">Agents</span>
+        <span class="tab-count">{{ agents.length }}</span>
+      </button>
+      <button
+        class="viz-tab"
+        [class.active]="activeVisualizationTab === 'messages'"
+        (click)="switchVisualizationTab('messages')">
+        <span class="material-icons">forum</span>
+        <span class="tab-label">Messages</span>
+        <span class="tab-count">{{ getMessagesCount() }}</span>
+      </button>
+    </div>
+
+    <!-- Tools View -->
+    <div class="viz-content tool-flow-view" *ngIf="activeVisualizationTab === 'tools'" #toolFlowContainer>
+      <div class="viz-header">
+        <h3><span class="material-icons">build_circle</span> Tool Invocation Live Feed</h3>
+        <div class="viz-stats">
+          <span class="viz-stat">
+            <span class="material-icons">functions</span>
+            {{ getUniqueToolsCount() }} Unique Tools
+          </span>
+          <span class="viz-stat">
+            <span class="material-icons">repeat</span>
+            {{ getToolCallsCount() }} Invocations
+          </span>
+          <span class="viz-stat live-indicator" *ngIf="getActiveAgentsCount() > 0">
+            <span class="material-icons pulse-icon">fiber_manual_record</span>
+            Live
+          </span>
+        </div>
+      </div>
+
+      <div class="tool-flow-timeline">
+        <div
+          *ngFor="let tool of getAllToolCalls(); let i = index; trackBy: trackToolById"
+          class="tool-flow-item"
+          [class.running]="tool.status === 'EXECUTING'"
+          [class.success]="tool.status === 'SUCCESS'"
+          [class.failed]="tool.status === 'FAILED'"
+          [class.pending]="tool.status === 'PENDING'">
+          <div class="viz-card-header">
+            <div class="tool-badge" [ngClass]="tool.status.toLowerCase()">
+              <span class="material-icons">{{ getToolStatusIcon(tool.status) }}</span>
+            </div>
+            <div class="tool-name-section">
+              <h4>{{ tool.toolName }}</h4>
+              <span class="tool-category-badge">{{ tool.toolCategory }}</span>
+            </div>
+            <div class="tool-timing">
+              <span class="tool-duration" *ngIf="tool.durationMs">
+                <span class="material-icons">timer</span>
+                {{ tool.durationMs }}ms
+              </span>
+              <span class="tool-invocations">
+                <span class="material-icons">repeat</span>
+                {{ getToolInvocationCount(tool.toolName) }}x
+              </span>
+            </div>
+          </div>
+
+          <div class="tool-flow-meta">
+            <span class="meta-item agent-indicator">
+              <span class="material-icons">smart_toy</span>
+              <strong>{{ tool.agentName.split(' - ')[0] }}</strong>
+            </span>
+            <span class="meta-item time-indicator">
+              <span class="material-icons">schedule</span>
+              {{ formatTime(tool.timestamp) }}
+            </span>
+            <span class="meta-item status-indicator" [ngClass]="tool.status.toLowerCase()">
+              {{ tool.status }}
+            </span>
+          </div>
+
+          <!-- Always Expanded Details - Compact Side-by-Side -->
+          <div class="tool-flow-details">
+            <div class="detail-row-horizontal">
+              <!-- Input Column -->
+              <div class="detail-column">
+                <div class="detail-label">
+                  <span class="material-icons">input</span>
+                  Input
+                </div>
+                <div class="detail-content-compact">
+                  <code>{{ tool.input | json }}</code>
+                </div>
+              </div>
+
+              <!-- Arrow -->
+              <div class="flow-arrow-horizontal">
+                <span class="material-icons">arrow_forward</span>
+              </div>
+
+              <!-- Output Column -->
+              <div class="detail-column" *ngIf="tool.status === 'SUCCESS'">
+                <div class="detail-label success">
+                  <span class="material-icons">output</span>
+                  Output
+                </div>
+                <div class="detail-content-compact">
+                  <code>{{ tool.output | json }}</code>
+                </div>
+              </div>
+
+              <div class="detail-column status-column" *ngIf="tool.status === 'EXECUTING'">
+                <div class="detail-label running">
+                  <span class="material-icons rotating">sync</span>
+                  Processing...
+                </div>
+              </div>
+
+              <div class="detail-column status-column" *ngIf="tool.status === 'FAILED'">
+                <div class="detail-label error">
+                  <span class="material-icons">error</span>
+                  Error
+                </div>
+                <div class="detail-content-compact error">
+                  {{ tool.error || 'Tool execution failed' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-row context-row">
+              <div class="context-badges">
+                <span class="context-badge">
+                  <span class="material-icons">category</span>
+                  {{ tool.toolCategory }}
+                </span>
+                <span class="context-badge" *ngIf="tool.durationMs">
+                  <span class="material-icons">timer</span>
+                  {{ tool.durationMs }}ms
+                </span>
+                <span class="context-badge invocation-count">
+                  <span class="material-icons">repeat</span>
+                  {{ getToolInvocationCount(tool.toolName) }}x invoked
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-empty" *ngIf="getAllToolCalls().length === 0">
+          <span class="material-icons">build_circle</span>
+          <p>Waiting for tool invocations...</p>
+          <p class="empty-subtitle">Tools will appear here as agents execute tasks</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agents View -->
+    <div class="viz-content" *ngIf="activeVisualizationTab === 'agents'">
+      <div class="viz-header">
+        <h3><span class="material-icons">smart_toy</span> Agent Activity Summary</h3>
+        <div class="viz-stats">
+          <span class="viz-stat">
+            <span class="material-icons">check_circle</span>
+            {{ getCompletedAgentsCount() }} Completed
+          </span>
+          <span class="viz-stat">
+            <span class="material-icons">pending</span>
+            {{ getActiveAgentsCount() }} Active
+          </span>
+        </div>
+      </div>
+
+      <div class="viz-grid">
+        <div
+          *ngFor="let agent of agents; trackBy: trackAgentById"
+          class="viz-card agent-summary-card"
+          [ngClass]="getAgentStateClass(agent.state)"
+          (click)="selectAgent(agent.id)">
+          <div class="viz-card-header">
+            <div class="agent-avatar-badge" [ngClass]="getAgentStateClass(agent.state)">
+              <span class="material-icons">{{ agent.avatar }}</span>
+            </div>
+            <div class="agent-summary-info">
+              <h4>{{ agent.name.split(' - ')[0] }}</h4>
+              <span class="agent-role-badge">{{ agent.name.split(' - ')[1] }}</span>
+            </div>
+            <div class="agent-state-indicator" [ngClass]="getAgentStateClass(agent.state)">
+              <span class="material-icons">{{ getAgentStateIcon(agent.state) }}</span>
+              {{ agent.state }}
+            </div>
+          </div>
+
+          <div class="viz-card-body">
+            <div class="agent-metrics-grid">
+              <div class="metric-item">
+                <span class="material-icons">build</span>
+                <div class="metric-info">
+                  <span class="metric-value">{{ agent.toolCalls.length }}</span>
+                  <span class="metric-label">Tool Calls</span>
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="material-icons">forum</span>
+                <div class="metric-info">
+                  <span class="metric-value">{{ agent.messages.length }}</span>
+                  <span class="metric-label">Messages</span>
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="material-icons">task_alt</span>
+                <div class="metric-info">
+                  <span class="metric-value">{{ agent.metrics.tasksCompleted }}</span>
+                  <span class="metric-label">Tasks Done</span>
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="material-icons">psychology</span>
+                <div class="metric-info">
+                  <span class="metric-value">{{ agent.currentThought?.confidence || 0 }}%</span>
+                  <span class="metric-label">Confidence</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="current-activity" *ngIf="agent.currentThought && agent.state !== 'COMPLETE'">
+              <div class="activity-label">
+                <span class="material-icons pulse-icon" *ngIf="agent.state === 'THINKING' || agent.state === 'TOOL_CALLING'">psychology</span>
+                <span class="material-icons" *ngIf="agent.state !== 'THINKING' && agent.state !== 'TOOL_CALLING'">psychology</span>
+                Current Task
+              </div>
+              <p class="activity-text">{{ agent.currentThought.content }}</p>
+            </div>
+
+            <div class="agent-capabilities-wrapper">
+              <div class="agent-capabilities">
+                <span class="capability-badge" *ngFor="let cap of agent.capabilities.slice(0, 3)" [title]="cap">
+                  {{ cap }}
+                </span>
+                <span class="capability-more" *ngIf="agent.capabilities.length > 3">
+                  +{{ agent.capabilities.length - 3 }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-empty" *ngIf="agents.length === 0">
+          <span class="material-icons">smart_toy</span>
+          <p>No agents initialized</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages View -->
+    <div class="viz-content" *ngIf="activeVisualizationTab === 'messages'">
+      <div class="viz-header">
+        <h3><span class="material-icons">forum</span> Inter-Agent Communication</h3>
+        <div class="viz-stats">
+          <span class="viz-stat">
+            <span class="material-icons">send</span>
+            {{ getMessagesCount() }} Total Messages
+          </span>
+          <span class="viz-stat">
+            <span class="material-icons">groups</span>
+            {{ agents.length }} Agents
+          </span>
+        </div>
+      </div>
+
+      <div class="viz-list">
+        <div
+          *ngFor="let message of getAllMessages(); let i = index; trackBy: trackMessageById"
+          class="viz-card message-card"
+          [class.selected]="selectedMessageId === trackMessageById(i, message)"
+          [ngClass]="message.priority?.toLowerCase()"
+          (click)="selectMessage(trackMessageById(i, message))">
+          <div class="message-flow">
+            <div class="message-sender">
+              <span class="material-icons">smart_toy</span>
+              <span class="agent-name">{{ message.fromAgent || message.agentName.split(' - ')[0] }}</span>
+            </div>
+            <div class="message-arrow">
+              <span class="material-icons">{{ message.type === 'REQUEST' ? 'arrow_forward' : 'arrow_back' }}</span>
+            </div>
+            <div class="message-receiver">
+              <span class="material-icons">smart_toy</span>
+              <span class="agent-name">{{ message.toAgent || 'System' }}</span>
+            </div>
+            <div class="message-priority-badge" [ngClass]="message.priority?.toLowerCase()">
+              {{ message.priority }}
+            </div>
+          </div>
+
+          <div class="message-content">
+            <h4 class="message-subject">{{ message.subject }}</h4>
+            <p class="message-preview" *ngIf="!selectedMessageId || selectedMessageId !== trackMessageById(i, message)">
+              {{ message.content?.substring(0, 100) }}...
+            </p>
+          </div>
+
+          <!-- Expanded Message Details -->
+          <div class="viz-card-details" *ngIf="selectedMessageId === trackMessageById(i, message)">
+            <div class="detail-section">
+              <div class="detail-label">
+                <span class="material-icons">description</span>
+                Full Message
+              </div>
+              <div class="detail-content message-full-content">
+                {{ message.content || 'No content available' }}
+              </div>
+            </div>
+
+            <div class="detail-section" *ngIf="message.payload">
+              <div class="detail-label">
+                <span class="material-icons">data_object</span>
+                Payload Data
+              </div>
+              <div class="detail-content code-block">
+                <pre>{{ message.payload | json }}</pre>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <div class="detail-label">
+                <span class="material-icons">info</span>
+                Message Metadata
+              </div>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="item-label">Type:</span>
+                  <span class="item-value">{{ message.type }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="item-label">Priority:</span>
+                  <span class="item-value" [ngClass]="message.priority?.toLowerCase()">{{ message.priority }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="item-label">From Agent:</span>
+                  <span class="item-value">{{ message.agentName.split(' - ')[0] }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="item-label">Agent ID:</span>
+                  <span class="item-value">{{ message.agentId }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-empty" *ngIf="getAllMessages().length === 0">
+          <span class="material-icons">forum</span>
+          <p>No inter-agent messages yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="orchestra-grid">
+    <!-- Left: Agent Cards -->
+    <div class="agents-panel">
+      <div class="panel-header">
+        <span class="material-icons">groups</span>
+        <h2>Agent Ensemble</h2>
+        <span class="agent-count">{{ agents.length }} Agents</span>
+      </div>
+
+      <div class="agents-grid">
+        <div
+          *ngFor="let agent of agents; trackBy: trackAgentById"
+          class="agent-card"
+          [ngClass]="getAgentStateClass(agent.state)">
+
+          <!-- Agent Header -->
+          <div class="agent-header">
+            <div class="agent-avatar" [ngClass]="getAgentStateClass(agent.state)">
+              <span class="material-icons">{{ agent.avatar }}</span>
+              <div class="state-indicator" *ngIf="agent.state === 'THINKING' || agent.state === 'TOOL_CALLING'">
+                <span class="material-icons rotating">{{ getAgentStateIcon(agent.state) }}</span>
+              </div>
+            </div>
+            <div class="agent-info">
+              <h4>{{ agent.name.split(' - ')[0] }}</h4>
+              <span class="agent-role">{{ agent.name.split(' - ')[1] }}</span>
+            </div>
+            <div class="agent-state-badge" [ngClass]="getAgentStateClass(agent.state)">
+              {{ agent.state }}
+            </div>
+          </div>
+
+          <!-- Current Thought with Chain-of-Thought -->
+          <div class="agent-thought" *ngIf="agent.currentThought && (agent.state === 'THINKING' || agent.state === 'TOOL_CALLING')">
+            <div class="thought-header">
+              <span class="material-icons">psychology</span>
+              <span class="thought-type">{{ agent.currentThought.type }}</span>
+              <span class="thought-confidence">{{ agent.currentThought.confidence | number:'1.0-0' }}%</span>
+            </div>
+            <p class="thought-content">{{ agent.currentThought.content }}</p>
+            <!-- Chain of Thought Preview -->
+            <div class="cot-preview" *ngIf="agent.currentThought.reasoning && agent.currentThought.reasoning.length > 0">
+              <div class="cot-step" *ngFor="let step of agent.currentThought.reasoning.slice(0, 2); let i = index">
+                <span class="cot-num">{{ i + 1 }}</span>
+                <span class="cot-text">{{ step }}</span>
+              </div>
+              <span class="cot-more" *ngIf="agent.currentThought.reasoning.length > 2">
+                +{{ agent.currentThought.reasoning.length - 2 }} more steps
+              </span>
+            </div>
+          </div>
+
+          <!-- Latest Tool Call with Details -->
+          <div class="agent-tool" *ngIf="agent.toolCalls.length > 0">
+            <div class="tool-header">
+              <span class="material-icons">build</span>
+              <span class="tool-name">{{ agent.toolCalls[agent.toolCalls.length - 1].toolName }}</span>
+              <span class="tool-duration" *ngIf="agent.toolCalls[agent.toolCalls.length - 1].durationMs">
+                {{ agent.toolCalls[agent.toolCalls.length - 1].durationMs }}ms
+              </span>
+            </div>
+            <div class="tool-io" *ngIf="agent.toolCalls[agent.toolCalls.length - 1].status === 'SUCCESS'">
+              <div class="tool-output">
+                <span class="io-label">Output:</span>
+                <span class="io-value">{{ agent.toolCalls[agent.toolCalls.length - 1].output | json | slice:0:50 }}...</span>
+              </div>
+            </div>
+            <div class="tool-status" [ngClass]="agent.toolCalls[agent.toolCalls.length - 1].status.toLowerCase()">
+              {{ agent.toolCalls[agent.toolCalls.length - 1].status }}
+            </div>
+          </div>
+
+          <!-- Inter-Agent Message -->
+          <div class="agent-message" *ngIf="agent.messages.length > 0">
+            <div class="message-header">
+              <span class="material-icons">forum</span>
+              <span class="message-direction">
+                {{ agent.messages[agent.messages.length - 1].type === 'REQUEST' ? 'To' : 'From' }}:
+                {{ agent.messages[agent.messages.length - 1].toAgent || agent.messages[agent.messages.length - 1].fromAgent }}
+              </span>
+            </div>
+            <p class="message-subject">{{ agent.messages[agent.messages.length - 1].subject }}</p>
+          </div>
+
+          <!-- Metrics -->
+          <div class="agent-metrics">
+            <div class="metric" title="Tool Calls">
+              <span class="material-icons">build</span>
+              <span>{{ agent.metrics.toolCallsCount }}</span>
+            </div>
+            <div class="metric" title="Messages">
+              <span class="material-icons">forum</span>
+              <span>{{ agent.metrics.messagesExchanged }}</span>
+            </div>
+            <div class="metric" title="Tasks">
+              <span class="material-icons">task_alt</span>
+              <span>{{ agent.metrics.tasksCompleted }}</span>
+            </div>
+            <div class="metric" title="Tokens Used">
+              <span class="material-icons">data_usage</span>
+              <span>{{ agent.metrics.toolCallsCount * 150 || 0 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Activity Feed & Details -->
+    <div class="activity-panel">
+      <!-- Agent Detail Panel -->
+      <div class="detail-panel" *ngIf="getSelectedAgent() as agent">
+        <div class="panel-header">
+          <span class="material-icons">{{ agent.avatar }}</span>
+          <h2>{{ agent.name }}</h2>
+          <button class="close-btn" (click)="selectAgent(agent.id)">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+
+        <div class="detail-content">
+          <p class="agent-description">{{ agent.description }}</p>
+
+          <!-- Technical Specs -->
+          <div class="detail-section tech-specs">
+            <h3><span class="material-icons">code</span> Technical Specifications</h3>
+            <div class="specs-grid">
+              <div class="spec-item">
+                <span class="spec-label">Model</span>
+                <span class="spec-value">Claude 3.5 Sonnet</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Temperature</span>
+                <span class="spec-value">0.3</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Max Tokens</span>
+                <span class="spec-value">4096</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Context Window</span>
+                <span class="spec-value">128K</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Capabilities -->
+          <div class="detail-section">
+            <h3><span class="material-icons">extension</span> Capabilities</h3>
+            <div class="capability-tags">
+              <span *ngFor="let cap of agent.capabilities" class="capability-tag">{{ cap }}</span>
+            </div>
+          </div>
+
+          <!-- Current Reasoning Chain -->
+          <div class="detail-section" *ngIf="agent.currentThought">
+            <h3><span class="material-icons">account_tree</span> Chain-of-Thought Reasoning</h3>
+            <div class="reasoning-steps">
+              <div *ngFor="let step of agent.currentThought.reasoning; let i = index" class="reasoning-step">
+                <span class="step-number">{{ i + 1 }}</span>
+                <span class="step-text">{{ step }}</span>
+              </div>
+            </div>
+            <div class="reasoning-meta">
+              <span class="meta-item">
+                <span class="material-icons">psychology</span>
+                Confidence: {{ agent.currentThought.confidence | number:'1.0-0' }}%
+              </span>
+              <span class="meta-item">
+                <span class="material-icons">schedule</span>
+                {{ formatTime(agent.currentThought.timestamp) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Tool Call History with I/O -->
+          <div class="detail-section" *ngIf="agent.toolCalls.length > 0">
+            <h3><span class="material-icons">build</span> Tool Execution History</h3>
+            <div class="tool-history">
+              <div *ngFor="let tool of agent.toolCalls.slice(-5).reverse()" class="tool-item">
+                <div class="tool-main">
+                  <div class="tool-icon">
+                    <span class="material-icons">{{ tool.toolCategory === 'DATA_RETRIEVAL' ? 'cloud_download' : tool.toolCategory === 'ANALYSIS' ? 'analytics' : tool.toolCategory === 'EXECUTION' ? 'play_arrow' : 'check' }}</span>
+                  </div>
+                  <div class="tool-info">
+                    <span class="tool-name">{{ tool.toolName }}</span>
+                    <span class="tool-category">{{ tool.toolCategory }}</span>
+                  </div>
+                  <div class="tool-timing">
+                    <span class="tool-duration" *ngIf="tool.durationMs">{{ tool.durationMs }}ms</span>
+                    <span class="tool-status-badge" [ngClass]="tool.status.toLowerCase()">{{ tool.status }}</span>
+                  </div>
+                </div>
+                <div class="tool-details" *ngIf="tool.status === 'SUCCESS'">
+                  <div class="tool-input">
+                    <span class="io-label">Input:</span>
+                    <code class="io-code">{{ tool.input | json | slice:0:80 }}...</code>
+                  </div>
+                  <div class="tool-output">
+                    <span class="io-label">Output:</span>
+                    <code class="io-code">{{ tool.output | json | slice:0:80 }}...</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Memory System -->
+          <div class="detail-section">
+            <h3><span class="material-icons">memory</span> Agent Memory System</h3>
+            <div class="memory-tabs">
+              <div class="memory-section">
+                <h4>Working Memory</h4>
+                <div class="memory-items" *ngIf="agent.memory.workingMemory.length > 0">
+                  <div *ngFor="let mem of agent.memory.workingMemory.slice(-3)" class="memory-item working">
+                    <span class="memory-icon"><span class="material-icons">bolt</span></span>
+                    <span class="memory-text">{{ mem }}</span>
+                  </div>
+                </div>
+                <div class="memory-empty" *ngIf="agent.memory.workingMemory.length === 0">
+                  No working memory entries
+                </div>
+              </div>
+              <div class="memory-section" *ngIf="agent.memory.longTerm.length > 0">
+                <h4>Long-Term Memory (RAG)</h4>
+                <div class="memory-items">
+                  <div *ngFor="let mem of agent.memory.longTerm" class="memory-item">
+                    <div class="memory-header">
+                      <span class="memory-type">{{ mem.type }}</span>
+                      <span class="memory-relevance">{{ (mem.relevanceScore * 100) | number:'1.0-0' }}%</span>
+                    </div>
+                    <p class="memory-content">{{ mem.content }}</p>
+                    <span class="memory-source">Source: {{ mem.source }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message History -->
+          <div class="detail-section" *ngIf="agent.messages.length > 0">
+            <h3><span class="material-icons">forum</span> Inter-Agent Communication</h3>
+            <div class="message-history">
+              <div *ngFor="let msg of agent.messages.slice(-5).reverse()" class="message-item" [ngClass]="msg.type.toLowerCase()">
+                <div class="message-direction">
+                  <span class="material-icons">{{ msg.type === 'REQUEST' ? 'call_made' : 'call_received' }}</span>
+                  <span>{{ msg.type === 'REQUEST' ? 'To: ' + msg.toAgent : 'From: ' + msg.fromAgent }}</span>
+                </div>
+                <div class="message-content">
+                  <span class="message-subject">{{ msg.subject }}</span>
+                  <span class="message-priority" [ngClass]="msg.priority.toLowerCase()">{{ msg.priority }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline Feed -->
+      <div class="timeline-panel" [class.full-width]="!getSelectedAgent()">
+        <div class="panel-header">
+          <span class="material-icons">history</span>
+          <h2>Activity Timeline</h2>
+          <span class="event-count">{{ timeline.length }} events</span>
+        </div>
+
+        <div class="timeline-feed">
+          <div
+            *ngFor="let event of timeline; trackBy: trackEventById"
+            class="timeline-event"
+            [ngClass]="getTimelineSeverityClass(event.severity)">
+            <div class="event-icon">
+              <span class="material-icons">{{ getTimelineEventIcon(event.type) }}</span>
+            </div>
+            <div class="event-content">
+              <div class="event-header">
+                <span class="event-title">{{ event.title }}</span>
+                <span class="event-time">{{ formatTime(event.timestamp) }}</span>
+              </div>
+              <p class="event-description">{{ event.description }}</p>
+              <div class="event-meta">
+                <div class="event-actor">
+                  <span class="material-icons">{{ event.actorType === 'AGENT' ? 'smart_toy' : event.actorType === 'HUMAN' ? 'person' : 'computer' }}</span>
+                  <span>{{ event.actor }}</span>
+                </div>
+                <span class="event-category">{{ event.category }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-empty" *ngIf="timeline.length === 0">
+            <span class="material-icons">hourglass_empty</span>
+            <p>Waiting for activity...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technical Footer -->
+  <div class="orchestra-footer">
+    <div class="footer-stats">
+      <div class="stat">
+        <span class="stat-icon"><span class="material-icons">speed</span></span>
+        <div class="stat-content">
+          <span class="stat-value">{{ agents.reduce(sumToolCalls, 0) }}</span>
+          <span class="stat-label">Total Tool Calls</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><span class="material-icons">forum</span></span>
+        <div class="stat-content">
+          <span class="stat-value">{{ agents.reduce(sumMessages, 0) }}</span>
+          <span class="stat-label">Messages Exchanged</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><span class="material-icons">psychology</span></span>
+        <div class="stat-content">
+          <span class="stat-value">{{ timeline.length }}</span>
+          <span class="stat-label">Reasoning Steps</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon"><span class="material-icons">verified</span></span>
+        <div class="stat-content">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Compliance Score</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agentic Insight Panels -->
+  <div class="insight-panels-overlay" *ngIf="showCommunicationsPanel || showPredictionsPanel || showSelfHealingPanel" (click)="closeInsightPanel()">
+    <div class="insight-panel-container" (click)="$event.stopPropagation()">
+      <div class="insight-panel-header">
+        <div class="insight-tabs">
+          <button
+            class="insight-tab"
+            [class.active]="activeInsightTab === 'communications'"
+            (click)="toggleInsightPanel('communications')">
+            <span class="material-icons">forum</span>
+            Communications
+          </button>
+          <button
+            class="insight-tab"
+            [class.active]="activeInsightTab === 'predictions'"
+            (click)="toggleInsightPanel('predictions')">
+            <span class="material-icons">insights</span>
+            Predictions
+          </button>
+          <button
+            class="insight-tab"
+            [class.active]="activeInsightTab === 'selfhealing'"
+            (click)="toggleInsightPanel('selfhealing')">
+            <span class="material-icons">healing</span>
+            Self-Healing
+          </button>
+        </div>
+        <button class="close-panel-btn" (click)="closeInsightPanel()">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <!-- Communications Panel -->
+      <div class="insight-panel-content" *ngIf="showCommunicationsPanel">
+        <app-agent-communication-panel-r1
+          [communications]="communications"
+          [agents]="agents"
+          (messageSelected)="onMessageSelect($event)">
+        </app-agent-communication-panel-r1>
+      </div>
+
+      <!-- Predictions Panel -->
+      <div class="insight-panel-content" *ngIf="showPredictionsPanel">
+        <app-predictive-insights-r1
+          [predictions]="predictions"
+          [anomalies]="anomalies"
+          (insightActioned)="onInsightAction($event)"
+          (anomalySelected)="onAnomalySelect($event)">
+        </app-predictive-insights-r1>
+      </div>
+
+      <!-- Self-Healing Panel -->
+      <div class="insight-panel-content" *ngIf="showSelfHealingPanel">
+        <app-self-healing-dashboard-r1
+          [system]="selfHealing"
+          (autoRecoveryToggled)="onAutoRecoveryToggled($event)">
+        </app-self-healing-dashboard-r1>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,572 @@
+<!-- Scenario 1: Agentic AI - Enhanced Trigger/Configuration Screen -->
+<div class="trigger-container">
+  <!-- Header -->
+  <div class="trigger-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <span class="material-icons">smart_toy</span>
+      </div>
+      <div class="header-text">
+        <h1>
+          <span class="material-icons">smart_toy</span>
+          AI-Powered Crisis Recovery System
+        </h1>
+        <p>Configure and launch the multi-agent autonomous recovery workflow</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <div class="header-badge agents">
+        <span class="material-icons">auto_awesome</span>
+        <span>8 AI Agents Ready</span>
+      </div>
+      <div class="header-badge models">
+        <span class="material-icons">model_training</span>
+        <span>12 ML Models Active</span>
+      </div>
+      <div class="header-badge tools">
+        <span class="material-icons">build</span>
+        <span>47 Tools Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="trigger-grid" *ngIf="scenarioInput">
+    <!-- Left Column: Crisis Scenario -->
+    <div class="trigger-section scenario-section">
+      <div class="section-header">
+        <div class="header-left">
+          <span class="material-icons">warning</span>
+          <h2>Crisis Scenario Input</h2>
+        </div>
+        <button class="demo-data-btn" (click)="openDemoDataModal()">
+          <span class="material-icons">dataset</span>
+          <span>Load Demo Data</span>
+        </button>
+      </div>
+
+      <!-- Selected Scenario Details -->
+      <div class="scenario-details" *ngIf="isDemoDataLoaded">
+        <div class="detail-header">
+          <h3>{{ scenarioInput.name }}</h3>
+          <span class="severity-badge" [ngClass]="getSeverityClass(scenarioInput.severity)">
+            {{ scenarioInput.severity }}
+          </span>
+        </div>
+        <p class="detail-description">{{ scenarioInput.description }}</p>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Affected Device</span>
+            <span class="detail-value">{{ scenarioInput.affectedSystem.deviceName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Device Type</span>
+            <span class="detail-value">{{ scenarioInput.affectedSystem.deviceType }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Location</span>
+            <span class="detail-value">{{ scenarioInput.affectedSystem.location }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Criticality</span>
+            <span class="detail-value criticality-{{ scenarioInput.affectedSystem.criticality.toLowerCase() }}">
+              {{ scenarioInput.affectedSystem.criticality }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Telemetry Panel -->
+      <div class="telemetry-panel" *ngIf="isDemoDataLoaded">
+        <div class="telemetry-header">
+          <span class="material-icons">monitoring</span>
+          <h4>Live System Telemetry</h4>
+          <span class="live-indicator">
+            <span class="pulse"></span>
+            LIVE
+          </span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="telemetry-item critical">
+            <div class="telemetry-value">87%</div>
+            <div class="telemetry-label">Memory Usage</div>
+            <div class="telemetry-bar"><div class="bar-fill" style="width: 87%"></div></div>
+          </div>
+          <div class="telemetry-item warning">
+            <div class="telemetry-value">73%</div>
+            <div class="telemetry-label">CPU Load</div>
+            <div class="telemetry-bar"><div class="bar-fill" style="width: 73%"></div></div>
+          </div>
+          <div class="telemetry-item">
+            <div class="telemetry-value">245ms</div>
+            <div class="telemetry-label">Response Time</div>
+            <div class="telemetry-bar"><div class="bar-fill" style="width: 45%"></div></div>
+          </div>
+          <div class="telemetry-item critical">
+            <div class="telemetry-value">12</div>
+            <div class="telemetry-label">Active Alerts</div>
+            <div class="telemetry-bar"><div class="bar-fill" style="width: 80%"></div></div>
+          </div>
+        </div>
+        <div class="telemetry-anomalies">
+          <h5><span class="material-icons">error_outline</span> Detected Anomalies</h5>
+          <div class="anomaly-list">
+            <div class="anomaly-item">
+              <span class="anomaly-severity critical">CRIT</span>
+              <span class="anomaly-text">Memory allocation exceeding threshold (87% > 80%)</span>
+              <span class="anomaly-time">2s ago</span>
+            </div>
+            <div class="anomaly-item">
+              <span class="anomaly-severity high">HIGH</span>
+              <span class="anomaly-text">Abnormal process termination detected</span>
+              <span class="anomaly-time">15s ago</span>
+            </div>
+            <div class="anomaly-item">
+              <span class="anomaly-severity medium">MED</span>
+              <span class="anomaly-text">Configuration drift from baseline detected</span>
+              <span class="anomaly-time">42s ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Column: Configuration -->
+    <div class="trigger-section config-section">
+      <div class="section-header">
+        <span class="material-icons">tune</span>
+        <h2>Recovery Parameters</h2>
+      </div>
+
+      <!-- Max Downtime -->
+      <div class="config-item">
+        <label>Maximum Downtime Tolerance</label>
+        <div class="slider-container">
+          <input
+            type="range"
+            min="0"
+            max="60"
+            step="5"
+            [(ngModel)]="maxDowntimeMinutes"
+            class="config-slider">
+          <span class="slider-value">{{ maxDowntimeMinutes }} min</span>
+        </div>
+        <div class="config-hint">
+          <span class="material-icons">info</span>
+          Cost impact: ~{{ formatCurrency(maxDowntimeMinutes * 1500) }}/min downtime
+        </div>
+      </div>
+
+      <!-- Max Budget -->
+      <div class="config-item">
+        <label>Maximum Recovery Budget</label>
+        <div class="slider-container">
+          <input
+            type="range"
+            min="0"
+            max="200000"
+            step="10000"
+            [(ngModel)]="maxBudget"
+            class="config-slider">
+          <span class="slider-value">{{ formatCurrency(maxBudget) }}</span>
+        </div>
+      </div>
+
+      <!-- Risk Tolerance -->
+      <div class="config-item">
+        <label>Risk Tolerance</label>
+        <div class="risk-buttons">
+          <button
+            *ngFor="let risk of ['CONSERVATIVE', 'MODERATE', 'AGGRESSIVE']"
+            class="risk-btn"
+            [class.selected]="riskTolerance === risk"
+            (click)="riskTolerance = $any(risk)">
+            <span class="material-icons">{{ risk === 'CONSERVATIVE' ? 'shield' : risk === 'MODERATE' ? 'balance' : 'speed' }}</span>
+            {{ risk | titlecase }}
+          </button>
+        </div>
+        <div class="risk-explanation">
+          <span *ngIf="riskTolerance === 'CONSERVATIVE'">Prioritize safety over speed. Multiple validation checkpoints.</span>
+          <span *ngIf="riskTolerance === 'MODERATE'">Balance between speed and safety. Standard checkpoints.</span>
+          <span *ngIf="riskTolerance === 'AGGRESSIVE'">Prioritize speed. Minimal checkpoints, higher automation.</span>
+        </div>
+      </div>
+
+      <!-- Manual Approval -->
+      <div class="config-item">
+        <label>Human-in-the-Loop</label>
+        <div class="toggle-container">
+          <button
+            class="toggle-btn"
+            [class.active]="requireManualApproval"
+            (click)="requireManualApproval = !requireManualApproval">
+            <span class="toggle-indicator"></span>
+          </button>
+          <span class="toggle-label">{{ requireManualApproval ? 'Require Manual Approval' : 'Fully Automated' }}</span>
+        </div>
+      </div>
+
+      <!-- Playback Speed -->
+      <div class="config-item">
+        <label>Demo Playback Speed</label>
+        <div class="speed-buttons">
+          <button
+            *ngFor="let speed of [0.5, 1, 2, 4]"
+            class="speed-btn"
+            [class.selected]="playbackSpeed === speed"
+            (click)="playbackSpeed = speed">
+            {{ speed }}x
+          </button>
+        </div>
+      </div>
+
+      <!-- Compliance Standards -->
+      <div class="config-item compliance-item">
+        <label>Required Compliance Standards</label>
+        <div class="compliance-grid">
+          <button
+            *ngFor="let standard of complianceStandards"
+            class="compliance-btn"
+            [class.selected]="standard.selected"
+            (click)="toggleComplianceStandard(standard.value)">
+            <span class="material-icons">{{ standard.selected ? 'check_box' : 'check_box_outline_blank' }}</span>
+            {{ standard.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- AI/ML Configuration Panel -->
+      <div class="ai-config-panel">
+        <div class="ai-config-header">
+          <span class="material-icons">psychology</span>
+          <h4>AI/ML Configuration</h4>
+        </div>
+        <div class="ai-config-grid">
+          <div class="ai-config-item">
+            <span class="config-label">Reasoning Model</span>
+            <span class="config-value">Claude 3.5 Sonnet</span>
+          </div>
+          <div class="ai-config-item">
+            <span class="config-label">Anomaly Detection</span>
+            <span class="config-value">Isolation Forest + LSTM</span>
+          </div>
+          <div class="ai-config-item">
+            <span class="config-label">Root Cause Analysis</span>
+            <span class="config-value">Causal Inference Engine</span>
+          </div>
+          <div class="ai-config-item">
+            <span class="config-label">Strategy Optimization</span>
+            <span class="config-value">Monte Carlo + MCDA</span>
+          </div>
+          <div class="ai-config-item">
+            <span class="config-label">Risk Assessment</span>
+            <span class="config-value">Bayesian Network</span>
+          </div>
+          <div class="ai-config-item">
+            <span class="config-label">Memory System</span>
+            <span class="config-value">RAG + Vector Store</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: AI Agents -->
+    <div class="trigger-section agents-section">
+      <div class="section-header">
+        <span class="material-icons">groups</span>
+        <h2>AI Agent Ensemble</h2>
+      </div>
+
+      <div class="agents-grid">
+        <div *ngFor="let agent of agents" class="agent-card">
+          <div class="agent-icon">
+            <span class="material-icons">{{ agent.icon }}</span>
+          </div>
+          <div class="agent-info">
+            <h4>{{ agent.name }}</h4>
+            <span class="agent-role">{{ agent.role }}</span>
+            <p>{{ agent.description }}</p>
+          </div>
+          <div class="agent-status">
+            <span class="status-dot ready"></span>
+            Ready
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Architecture Details -->
+      <div class="agent-architecture">
+        <div class="arch-header">
+          <span class="material-icons">architecture</span>
+          <h4>Agent Architecture</h4>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-item">
+            <div class="arch-icon"><span class="material-icons">hub</span></div>
+            <div class="arch-content">
+              <span class="arch-label">Orchestration Pattern</span>
+              <span class="arch-value">Hierarchical Multi-Agent</span>
+            </div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-icon"><span class="material-icons">forum</span></div>
+            <div class="arch-content">
+              <span class="arch-label">Communication</span>
+              <span class="arch-value">Async Message Passing</span>
+            </div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-icon"><span class="material-icons">memory</span></div>
+            <div class="arch-content">
+              <span class="arch-label">Memory Architecture</span>
+              <span class="arch-value">Shared + Local Context</span>
+            </div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-icon"><span class="material-icons">build</span></div>
+            <div class="arch-content">
+              <span class="arch-label">Tool Binding</span>
+              <span class="arch-value">Dynamic Function Calling</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Categories -->
+      <div class="tools-panel">
+        <div class="tools-header">
+          <span class="material-icons">extension</span>
+          <h4>Available Tool Categories</h4>
+        </div>
+        <div class="tools-categories">
+          <div class="tool-category">
+            <span class="tool-icon"><span class="material-icons">search</span></span>
+            <span class="tool-name">Data Retrieval</span>
+            <span class="tool-count">12 tools</span>
+          </div>
+          <div class="tool-category">
+            <span class="tool-icon"><span class="material-icons">analytics</span></span>
+            <span class="tool-name">Analysis</span>
+            <span class="tool-count">15 tools</span>
+          </div>
+          <div class="tool-category">
+            <span class="tool-icon"><span class="material-icons">send</span></span>
+            <span class="tool-name">Communication</span>
+            <span class="tool-count">8 tools</span>
+          </div>
+          <div class="tool-category">
+            <span class="tool-icon"><span class="material-icons">play_arrow</span></span>
+            <span class="tool-name">Execution</span>
+            <span class="tool-count">7 tools</span>
+          </div>
+          <div class="tool-category">
+            <span class="tool-icon"><span class="material-icons">verified</span></span>
+            <span class="tool-name">Validation</span>
+            <span class="tool-count">5 tools</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expected Workflow Preview -->
+  <div class="workflow-preview">
+    <div class="preview-header">
+      <span class="material-icons">timeline</span>
+      <h3>Expected Workflow Phases</h3>
+    </div>
+    <div class="preview-phases">
+      <div class="preview-phase">
+        <div class="phase-number">1</div>
+        <div class="phase-content">
+          <h4>Agent Initialization</h4>
+          <p>Activate and configure agent ensemble</p>
+          <span class="phase-tech">Context Loading, Memory Init</span>
+        </div>
+      </div>
+      <div class="phase-connector"><span class="material-icons">arrow_forward</span></div>
+      <div class="preview-phase">
+        <div class="phase-number">2</div>
+        <div class="phase-content">
+          <h4>Crisis Analysis</h4>
+          <p>Anomaly detection & root cause</p>
+          <span class="phase-tech">Isolation Forest, LSTM, Causal Graph</span>
+        </div>
+      </div>
+      <div class="phase-connector"><span class="material-icons">arrow_forward</span></div>
+      <div class="preview-phase">
+        <div class="phase-number">3</div>
+        <div class="phase-content">
+          <h4>Strategy Generation</h4>
+          <p>AI-powered recovery options</p>
+          <span class="phase-tech">Monte Carlo, MCDA Framework</span>
+        </div>
+      </div>
+      <div class="phase-connector"><span class="material-icons">arrow_forward</span></div>
+      <div class="preview-phase">
+        <div class="phase-number">4</div>
+        <div class="phase-content">
+          <h4>Human Approval</h4>
+          <p>Decision point with context</p>
+          <span class="phase-tech">HITL Gateway, e-Signature</span>
+        </div>
+      </div>
+      <div class="phase-connector"><span class="material-icons">arrow_forward</span></div>
+      <div class="preview-phase">
+        <div class="phase-number">5</div>
+        <div class="phase-content">
+          <h4>Recovery Execution</h4>
+          <p>Automated with checkpoints</p>
+          <span class="phase-tech">Saga Pattern, Compensating Tx</span>
+        </div>
+      </div>
+      <div class="phase-connector"><span class="material-icons">arrow_forward</span></div>
+      <div class="preview-phase">
+        <div class="phase-number">6</div>
+        <div class="phase-content">
+          <h4>Validation & Results</h4>
+          <p>Testing & comprehensive output</p>
+          <span class="phase-tech">Assertion Engine, Audit Trail</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Launch Button -->
+  <div class="launch-section">
+    <div class="launch-info">
+      <div class="info-item">
+        <span class="material-icons">schedule</span>
+        <span>Estimated Duration: <strong>2-5 minutes</strong> (simulated)</span>
+      </div>
+      <div class="info-item">
+        <span class="material-icons">verified</span>
+        <span>Full Audit Trail & Compliance Documentation</span>
+      </div>
+      <div class="info-item">
+        <span class="material-icons">psychology</span>
+        <span>AI Reasoning Transparency Enabled</span>
+      </div>
+      <!-- Autonomous Mode Toggle -->
+      <div class="info-item autonomous-toggle" *ngIf="autonomousMode">
+        <label class="toggle-container">
+          <input type="checkbox"
+                 [checked]="autonomousMode.enabled"
+                 (change)="toggleAutonomousMode()">
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">
+            <span class="material-icons">smart_toy</span>
+            Autonomous Recovery Mode
+          </span>
+        </label>
+        <span class="toggle-hint" *ngIf="autonomousMode.enabled">
+          Low-risk actions will execute automatically
+        </span>
+      </div>
+    </div>
+    <button class="launch-btn" [disabled]="!isDemoDataLoaded" (click)="launchAgenticWorkflow()">
+      <span class="btn-icon"><span class="material-icons">rocket_launch</span></span>
+      <span class="btn-text">
+        <span class="btn-title" style="white-space: nowrap;">Launch Agentic Recovery</span>
+        <span class="btn-subtitle" style="white-space: nowrap;">Start AI-powered crisis resolution</span>
+      </span>
+      <span class="btn-arrow"><span class="material-icons">arrow_forward</span></span>
+    </button>
+  </div>
+</div>
+
+<!-- Demo Data Modal -->
+<div class="demo-modal-overlay" *ngIf="showDemoDataModal" (click)="closeDemoDataModal()">
+  <div class="demo-modal" (click)="$event.stopPropagation()">
+    <div class="demo-modal-header">
+      <div class="modal-header-left">
+        <span class="material-icons">dataset</span>
+        <h2>Load Demo Data</h2>
+      </div>
+      <button class="modal-close-btn" (click)="closeDemoDataModal()">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <div class="demo-modal-description">
+      <p>Select a pre-configured scenario to automatically fill the input fields with realistic crisis data. Each scenario represents different outcome types to demonstrate the system's capabilities.</p>
+    </div>
+
+    <!-- Outcome Filter Buttons -->
+    <div class="outcome-filter-container">
+      <button
+        class="outcome-filter-btn"
+        [class.active]="selectedOutcomeFilter === 'ALL'"
+        (click)="setOutcomeFilter('ALL')">
+        <span class="material-icons">apps</span>
+        <span class="filter-text">All Scenarios</span>
+        <span class="filter-count">{{ getOutcomeCount('ALL') }}</span>
+      </button>
+      <button
+        class="outcome-filter-btn accepted"
+        [class.active]="selectedOutcomeFilter === 'ACCEPTED'"
+        (click)="setOutcomeFilter('ACCEPTED')">
+        <span class="material-icons">check_circle</span>
+        <span class="filter-text">Accepted</span>
+        <span class="filter-count">{{ getOutcomeCount('ACCEPTED') }}</span>
+      </button>
+      <button
+        class="outcome-filter-btn rejected"
+        [class.active]="selectedOutcomeFilter === 'REJECTED'"
+        (click)="setOutcomeFilter('REJECTED')">
+        <span class="material-icons">cancel</span>
+        <span class="filter-text">Rejected</span>
+        <span class="filter-count">{{ getOutcomeCount('REJECTED') }}</span>
+      </button>
+      <button
+        class="outcome-filter-btn mixed"
+        [class.active]="selectedOutcomeFilter === 'MIXED'"
+        (click)="setOutcomeFilter('MIXED')">
+        <span class="material-icons">warning</span>
+        <span class="filter-text">Mixed</span>
+        <span class="filter-count">{{ getOutcomeCount('MIXED') }}</span>
+      </button>
+      <button
+        class="outcome-filter-btn intervention"
+        [class.active]="selectedOutcomeFilter === 'HUMAN_INTERVENTION'"
+        (click)="setOutcomeFilter('HUMAN_INTERVENTION')">
+        <span class="material-icons">pan_tool</span>
+        <span class="filter-text">Human Review</span>
+        <span class="filter-count">{{ getOutcomeCount('HUMAN_INTERVENTION') }}</span>
+      </button>
+    </div>
+
+    <div class="demo-options-grid">
+      <div
+        *ngFor="let option of getFilteredDemoData()"
+        class="demo-option-card"
+        (click)="loadDemoData(option)">
+        <div class="demo-option-header">
+          <h3>{{ option.name }}</h3>
+          <span class="demo-status-badge" [style.background-color]="option.statusColor">
+            {{ option.status }}
+          </span>
+        </div>
+        <p class="demo-option-description">{{ option.description }}</p>
+        <div class="demo-option-meta">
+          <span class="demo-meta-item">
+            <span class="material-icons">memory</span>
+            {{ option.data.deviceName }}
+          </span>
+          <span class="demo-meta-item">
+            <span class="material-icons">warning</span>
+            {{ option.data.severity }}
+          </span>
+          <span class="demo-meta-item">
+            <span class="material-icons">schedule</span>
+            {{ option.data.maxDowntime }}min
+          </span>
+        </div>
+        <div class="demo-option-type">
+          <span class="type-badge">{{ option.outcomeType }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
